@@ -20,6 +20,10 @@ public class SessionSequenceStep {
     private Boolean returnedToCenter;
     @Column(name = "completed_at", nullable = true)
     private OffsetDateTime completedAt;
+    @Column(name = "shot_completed_at")
+    private OffsetDateTime shotCompletedAt;
+    @Column(name = "returned_to_centre_at")
+    private OffsetDateTime returnedToCentreAt;
     @Column(name = "player_position_id", nullable = true)
     private Short playerPositionId;
     @Column(name = "opponent_position_id", nullable = true)
@@ -58,6 +62,10 @@ public class SessionSequenceStep {
 
     public OffsetDateTime getCompletedAt() { return completedAt; }
     public void setCompletedAt(OffsetDateTime completedAt) { this.completedAt = completedAt; }
+    public OffsetDateTime getShotCompletedAt() { return shotCompletedAt; }
+    public void setShotCompletedAt(OffsetDateTime shotCompletedAt) { this.shotCompletedAt = shotCompletedAt; }
+    public OffsetDateTime getReturnedToCentreAt() { return returnedToCentreAt; }
+    public void setReturnedToCentreAt(OffsetDateTime returnedToCentreAt) { this.returnedToCentreAt = returnedToCentreAt; }
 
     public Short getPlayerPositionId() { return playerPositionId; }
     public void setPlayerPositionId(Short playerPositionId) { this.playerPositionId = playerPositionId; }

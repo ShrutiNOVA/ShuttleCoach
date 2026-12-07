@@ -41,6 +41,14 @@ public interface PracticeSessionService {
             UUID userId,
             UUID sessionId
     );
+    PracticeSessionDetailResponse completePreparation(UUID userId, UUID sessionId);
+
+    PracticeSessionDetailResponse completeMove(UUID userId, UUID sessionId);
+    PracticeSessionDetailResponse completeShot(UUID userId, UUID sessionId);
+    PracticeSessionDetailResponse confirmReturnCentre(UUID userId, UUID sessionId);
+    PracticeSessionDetailResponse startRecovery(UUID userId, UUID sessionId);
+    PracticeSessionDetailResponse completeRecovery(UUID userId, UUID sessionId);
+    PracticeSessionDetailResponse terminateSessionEarly(UUID userId, UUID sessionId, String reason);
 
     PracticeSessionDetailResponse pauseSession(
             UUID userId,
@@ -61,4 +69,5 @@ public interface PracticeSessionService {
             UUID userId,
             UUID sessionId
     );
+    PracticeSessionDetailResponse abandonSession(UUID userId, UUID sessionId, String reason);
 }
