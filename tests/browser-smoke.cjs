@@ -1,0 +1,166 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.SHUTTLE_CHROME_PATH || undefined, headless: true });
+  const base = process.env.SHUTTLE_QA_URL || 'http://localhost:8081';
+  const sizes = [[360, 800], [390, 844], [412, 915], [430, 932]];
+  const errors = [];
+  const setup = async (width, height) => {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (msg) => { if (msg.type()==='error') {errors.push(msg.text().slice(0, 220));console.log('browser error',msg.text().slice(0,220));} });
+    await page.goto(base, { timeout: 120000 });
+    await page.getByRole('button', { name: 'Start practice' }).waitFor({ timeout: 60000 });
+    return page;
+  };
+  const click = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' }).click();
+  const heading = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor({ timeout: 25000 });
+  const root = path.resolve('docs/design/design-audit');
+  const shot = async (page, name, dir = 'redesign') => {
+    if (process.env.SHUTTLE_QA_CAPTURE !== '1') return;
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+    const folder = path.join(root, dir);
+    fs.mkdirSync(folder, { recursive: true });
+    await page.screenshot({ path: path.join(folder, name + '.png'), animations: 'disabled' });
+  };
+  const layout = async (page, width) => {
+    const dimensions = await page.evaluate(() => ({ win: innerWidth, scroll: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
+    assert.equal(dimensions.win, width);
+    assert(dimensions.scroll <= width && dimensions.body <= width, JSON.stringify(dimensions));
+  };
+
+  try {
+    for (const [width, height] of sizes) {
+      const page = await setup(width, height);
+      await page.getByText('Weekly goal',{exact:true}).waitFor();
+      await layout(page, width); await shot(page, width+'-home', 'responsive');
+      await click(page, 'Start practice');
+      await heading(page, 'Choose your level'); await layout(page, width);
+      await click(page, 'Continue');
+      await heading(page, 'Player movement');
+      await layout(page, width); await shot(page, width+'-court', 'responsive');
+      assert.equal(await page.getByRole('button',{name:'Centre left, 3',exact:true}).getAttribute('aria-disabled'),'true');
+      const hit = await page.getByRole('button',{name:'Front left, 1',exact:true}).boundingBox();
+      assert(hit.width >= 48 && hit.height >= 48);
+      for (const title of ['Opponent targets', 'Choose your shots', 'Set the rhythm', 'Review & ready']) {
+        await click(page, 'Continue');
+        await heading(page, title);
+        await layout(page, width);
+      }
+      await click(page, 'Ready countdown: 3s');
+      await click(page, 'Start practice');
+      await heading(page, 'Take your stance');
+      await layout(page, width);
+      await click(page, 'Cancel countdown');
+      await heading(page, 'Review & ready');
+      await page.close();
+      console.log('viewport',width,height,'passed');
+    }
+
+    const page = await setup(390, 844);
+    await page.getByText('Weekly goal',{exact:true}).waitFor();
+    await shot(page, 'home');
+    await page.getByRole('tab',{name:'History',exact:true}).click();
+    await heading(page, 'Session history'); await shot(page, 'history-empty');
+    await page.getByRole('tab',{name:'Training',exact:true}).click();
+    await heading(page, 'Training hub'); await shot(page, 'hub');
+    await click(page, /Find your split-step/);
+    await heading(page, 'Find your split-step'); await shot(page, 'lesson');
+    await page.getByRole('tab',{name:'Profile',exact:true}).click();
+    await heading(page, 'Profile & settings');
+    await page.getByRole('switch',{name:'Reduce motion'}).waitFor();
+    await shot(page, 'profile');
+    await page.getByRole('switch',{name:'Reduce motion'}).click();
+    assert.equal(await page.getByRole('switch',{name:'Reduce motion'}).isChecked(),true);
+    await click(page, 'Open welcome mini-game');
+    const start = page.getByRole('button',{name:/get started/i});
+    await start.waitFor();
+    await shot(page, 'welcome');
+    await start.click();
+    await heading(page, 'ShuttleCoach');
+    await click(page, 'Start practice'); await heading(page, 'Choose your level'); await shot(page, 'difficulty');
+    await click(page, /Easy One side-to-side/);
+    await click(page, 'Continue'); await heading(page, 'Player movement');
+    await click(page, 'Centre left, 3');
+    assert.equal(await page.getByRole('button',{name:'Centre right, 4',exact:true}).getAttribute('aria-pressed'),'true');
+    await click(page, 'Previous setup step');
+    assert.equal(await page.getByRole('button',{name:/Easy One side-to-side/}).getAttribute('aria-pressed'),'true');
+    await click(page, /Medium Front and back/);
+    await click(page, 'Continue'); await heading(page, 'Player movement'); await shot(page, 'movement');
+    await click(page, 'Continue'); await heading(page, 'Opponent targets');
+    await click(page, 'Net right, T6'); await shot(page, 'targets');
+    await click(page, 'Continue'); await heading(page, 'Choose your shots');
+    assert.equal(await page.getByRole('button',{name:/Drive/}).count(),0);
+    await shot(page, 'shots');
+    await click(page, 'Continue'); await heading(page, 'Set the rhythm');
+    for(let i=0;i<4;i++) await click(page, 'Decrease repetitions');
+    await click(page, 'Active time: 5s'); await click(page, 'Recovery time: 3s'); await shot(page, 'timing');
+    await click(page, 'Continue'); await heading(page, 'Review & ready'); await click(page, 'Ready countdown: 3s');
+    assert.equal(await page.getByText('0:32',{exact:true}).count(),1); await shot(page, 'review');
+    await click(page, 'Start practice'); await heading(page,'Take your stance'); await shot(page, 'countdown');
+    await click(page, 'Cancel countdown'); await heading(page,'Review & ready');
+    await click(page, 'Start practice');
+    await page.getByRole('button',{name:'Pause',exact:true}).waitFor();
+    await shot(page, 'active');
+    await click(page, 'Pause');
+    const seconds = page.getByLabel(/^[0-9]+ seconds remaining$/);
+    const frozen = await seconds.getAttribute('aria-label');
+    await page.waitForTimeout(1300);
+    assert.equal(await seconds.getAttribute('aria-label'),frozen);
+    await shot(page,'paused');
+    await click(page, 'Resume');
+    await heading(page,'Return to base'); await shot(page,'recovery');
+    await heading(page,'Practice complete'); await shot(page,'summary');
+    await page.getByText('4/4',{exact:true}).waitFor();
+    await page.getByText('0:32',{exact:true}).waitFor();
+    await click(page, 'View session history');
+    await heading(page, 'Session history'); await shot(page, 'history');
+    await click(page, /Medium shadow practice.*4 timed reps/);
+    await heading(page, 'Medium shadow practice'); await shot(page, 'history-detail');
+    await page.reload(); await heading(page, 'Medium shadow practice');
+    await page.getByRole('tab',{name:'Profile',exact:true}).click();
+    await heading(page,'Profile & settings');
+    assert.equal(await page.getByRole('switch',{name:'Reduce motion'}).isChecked(),true);
+    await page.getByRole('tab',{name:'Home',exact:true}).click();
+    await click(page, 'Start practice');
+    await heading(page,'Choose your level');
+    for(let i=0;i<5;i++) await click(page,'Continue');
+    await click(page,'Ready countdown: 3s');
+    await click(page,'Start practice');
+    await page.getByRole('button',{name:'Pause',exact:true}).waitFor();
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.getByRole('button',{name:'Resume',exact:true}).waitFor();
+    await page.evaluate(() => {
+      delete document.visibilityState;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await click(page,'Resume');
+    await click(page,'Stop'); await heading(page,'Stop this session?'); await shot(page,'stop-confirmation');
+    await click(page,'Keep practising'); await page.getByRole('button',{name:'Pause',exact:true}).waitFor();
+    await click(page,'Stop'); await click(page,'Stop session');
+    await heading(page,'Practice stopped'); await shot(page,'stopped');
+    await click(page,'View session history');
+    await page.getByRole('button',{name:/Stopped early/}).waitFor();
+    await page.close();
+    const broken = await browser.newPage({viewport:{width:390,height:844},isMobile:true});
+    await broken.addInitScript(() => localStorage.setItem('shuttlecoach:journal:v1', '{broken'));
+    await broken.goto(base);
+    await broken.getByText('Device storage is unavailable.',{exact:true}).waitFor();
+    await broken.getByRole('tab',{name:'History',exact:true}).focus();
+    await broken.keyboard.press('Enter');
+    await heading(broken,'Session history');
+    await broken.getByText(/Saved sessions may not be shown/).waitFor();
+    assert.equal(await broken.evaluate(() => localStorage.getItem('shuttlecoach:journal:v1')), '{broken');
+    await shot(broken,'history-error');
+    await broken.close();
+    console.log('full flow passed', JSON.stringify(errors));
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+})().catch((error) => { console.error(error); process.exitCode = 1; });

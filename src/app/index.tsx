@@ -1,119 +1,88 @@
-import React, { useRef, useState, useEffect } from 'react';
-import {
-  StyleSheet,
-  ScrollView,
-  View,
-  Animated,
-  AccessibilityInfo,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StyleSheet, View } from 'react-native';
+import { Button, Copy, IconButton, Page, Panel, Tap } from '@/components/journal/Primitives';
+import { Icon } from '@/components/journal/Icon';
+import { colors } from '@/components/journal/tokens';
+import { SessionCard } from '@/components/journal/SessionCard';
+import { useJournal } from '@/features/practice/JournalContext';
 
-// AeroCourt New Stitch Dashboard Components matching code.html
-import { NewUpperHeroSection } from '@/components/dashboard/NewUpperHeroSection';
-import { StartPracticeStickyPill } from '@/components/dashboard/StartPracticeStickyPill';
-import { TrainingTargetsSlider } from '@/components/dashboard/TrainingTargetsSlider';
-import { RecentSessionsCarousel } from '@/components/dashboard/RecentSessionsCarousel';
-import { TodaysChallengeCard } from '@/components/dashboard/TodaysChallengeCard';
-import { TrainingGuidesCard } from '@/components/dashboard/TrainingGuidesCard';
-import { BuiltForAlexRating } from '@/components/dashboard/BuiltForAlexRating';
+const hero = require('@/assets/images/shuttlecoach-court-hero.jpg');
 
 export default function HomeScreen() {
-  // Continuous scroll Y offset for sticky docking animation
-  const scrollY = useRef(new Animated.Value(0)).current;
+  const { records, loaded, storageError, preferences } = useJournal();
+  const mostRecent = records[0];
 
-  // Measure natural layout height of upper hero surface to calculate exact dock threshold
-  const [heroHeight, setHeroHeight] = useState(380);
-
-  // Respect reduced motion accessibility setting
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(setReduceMotion)
-      .catch(() => {});
-
-    const subscription = AccessibilityInfo.addEventListener(
-      'reduceMotionChanged',
-      setReduceMotion
-    );
-
-    return () => {
-      subscription?.remove();
-    };
-  }, []);
+  const today = new Date();
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  weekStart.setHours(0, 0, 0, 0);
+  const thisWeek = records.filter((record) => record.status === 'complete' && new Date(record.date) >= weekStart).length;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <StatusBar style="dark" />
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[1]} // Index 1 is StartPracticeStickyPill
-        scrollEventThrottle={16}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: false }
-        )}>
-        {/* ==================================================================== */}
-        {/* Child 0: Upper Frosted Glassmorphism Hero Section (Misty Sage Surface) */}
-        {/* ==================================================================== */}
-        <NewUpperHeroSection
-          onLayout={(e) => setHeroHeight(e.nativeEvent.layout.height)}
-        />
-
-        {/* ==================================================================== */}
-        {/* Child 1: Sticky "Start Practice" Pill Bar (Index 1 stickyHeader)     */}
-        {/* ==================================================================== */}
-        <StartPracticeStickyPill
-          scrollY={scrollY}
-          dockThreshold={heroHeight}
-          reduceMotion={reduceMotion}
-        />
-
-        {/* ==================================================================== */}
-        {/* Child 2: Your Training Targets Slider (45 Min Daily Goal)           */}
-        {/* ==================================================================== */}
-        <TrainingTargetsSlider />
-
-        {/* ==================================================================== */}
-        {/* Child 3: Recent Sessions Carousel (Full Court, Net Agility, etc.)   */}
-        {/* ==================================================================== */}
-        <RecentSessionsCarousel />
-
-        {/* ==================================================================== */}
-        {/* Child 4: Today's Challenge Quick Launcher (Random 6-Corner Shadow)   */}
-        {/* ==================================================================== */}
-        <TodaysChallengeCard />
-
-        {/* ==================================================================== */}
-        {/* Child 5: Training Guides Card (On Court, Footwork & Split-Step)       */}
-        {/* ==================================================================== */}
-        <TrainingGuidesCard />
-
-        {/* ==================================================================== */}
-        {/* Child 6: Built for Alex (5-Star Interactive Rating & Feedback)        */}
-        {/* ==================================================================== */}
-        <BuiltForAlexRating />
-
-        {/* Child 7: Floating Bottom Nav Clearance Spacer */}
-        <View style={styles.bottomNavSpacer} />
-      </ScrollView>
-    </SafeAreaView>
+    <Page>
+      <View style={styles.masthead}>
+        <View style={styles.brand}>
+          <View style={styles.brandMark}><Icon name="shuttle" size={24} color={colors.accent} /></View>
+          <Copy variant="section" heading>ShuttleCoach</Copy>
+        </View>
+        <IconButton label="Open profile" icon="profile" onPress={() => router.navigate('/profile')} />
+      </View>
+      <View style={styles.hero}>
+        <Image accessibilityLabel="Badminton player lunging toward a shuttle on an indoor court" source={hero} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" />
+        <LinearGradient colors={['rgba(10, 30, 21, .9)', 'rgba(10, 30, 21, .07)']} start={{ x: 0, y: 0 }} end={{ x: 0.86, y: 0.55 }} style={StyleSheet.absoluteFill} />
+        <View style={styles.heroCopy}>
+          <Copy variant="label" color={colors.accent}>BADMINTON FOOTWORK</Copy>
+          <Copy variant="hero" heading color={colors.canvas}>Train your{'\n'}first step.</Copy>
+        </View>
+        <Button label="Start practice" icon="arrow" onPress={() => router.push('/practice')} />
+      </View>
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Copy variant="section" heading>This week</Copy>
+          <Tap onPress={() => router.navigate('/history')} style={styles.textLink}>
+            <Copy variant="button" color={colors.spruce}>History</Copy><Icon name="chevron" size={15} color={colors.spruce} />
+          </Tap>
+        </View>
+        {loaded ? (
+          <Panel>
+            <View style={styles.goalRow}>
+              <Copy variant="card">{thisWeek} of {preferences.goal} sessions</Copy>
+              <Copy variant="small" color={colors.muted}>Weekly goal</Copy>
+            </View>
+            <View style={styles.goalTrack} accessibilityRole="progressbar" accessibilityLabel="Weekly practice goal" accessibilityValue={{ min: 0, max: preferences.goal, now: Math.min(thisWeek, preferences.goal) }}>
+              {Array.from({ length: preferences.goal }, (_, index) => <View key={index} style={[styles.goalSegment, index < thisWeek && styles.goalDone]} />)}
+            </View>
+            {storageError && <Copy variant="small" color={colors.error}>Device storage is unavailable.</Copy>}
+            {!mostRecent && <Copy variant="small" color={colors.muted}>Your first completed practice will appear here.</Copy>}
+          </Panel>
+        ) : <Panel><Copy color={colors.muted}>Loading activity…</Copy></Panel>}
+        {mostRecent && <SessionCard record={mostRecent} onPress={() => router.push({ pathname: '/history', params: { session: mostRecent.id } })} />}
+      </View>
+      <Tap style={styles.training} onPress={() => router.navigate('/training-hub')}>
+        <View style={styles.trainingIcon}><Icon name="training" size={22} /></View>
+        <View style={styles.trainingCopy}><Copy variant="card">Training hub</Copy><Copy variant="small" color={colors.muted}>Split-step timing and recovery to base</Copy></View>
+        <Icon name="chevron" size={17} />
+      </Tap>
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#DDE9E2', // Misty Sage light top surface
-  },
-  scrollContent: {
-    backgroundColor: '#0D1117', // Dark Tactical background for lower section
-    paddingBottom: 24,
-  },
-  bottomNavSpacer: {
-    height: 96,
-  },
+  masthead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  brandMark: { backgroundColor: colors.spruce, alignItems: 'center', justifyContent: 'center', borderRadius: 11, width: 37, height: 37 },
+  hero: { minHeight: 323, position: 'relative', overflow: 'hidden', padding: 16, borderRadius: 24, backgroundColor: colors.live, justifyContent: 'space-between', gap: 65 },
+  heroCopy: { gap: 8, marginTop: 7, marginLeft: 3 },
+  section: { gap: 8 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  textLink: { flexDirection: 'row', gap: 4, alignItems: 'center', paddingHorizontal: 5, borderRadius: 10 },
+  goalRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
+  goalTrack: { flexDirection: 'row', gap: 4 },
+  goalSegment: { flex: 1, height: 5, backgroundColor: colors.line, borderRadius: 4 },
+  goalDone: { backgroundColor: colors.spruce },
+  training: { flexDirection: 'row', alignItems: 'center', gap: 11, borderRadius: 14, backgroundColor: colors.selected, padding: 12 },
+  trainingCopy: { flex: 1 },
+  trainingIcon: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper },
 });
-
