@@ -1,0 +1,8 @@
+# Project state
+
+- Phase K. Court Journal redesign implemented in the isolated `shuttlecoach-redesign` worktree on `feat/autonomous-ui-redesign`.
+- Last verified implementation commit `6ac761e`. Audit and direction checkpoint `a700d60`. The original `pr-ready` checkout retains its unpublished edits.
+- Completed audit, public design research, three visual concepts, shared tokens and components, app-wide redesign, six-step setup, court, clock, local journal, visual refinement, and before/after comparisons.
+- Verified with Chrome at four mobile sizes, five clock and local cue tests, TypeScript, scoped lint, Expo dependency validation, Expo Doctor 20/20, web export and Android bundle export. See [QA report](docs/design/QA_REPORT.md).
+- Remaining native verification requires an Android test device or emulator. Authoritative catalogue and signed-in history require a running frontend API contract and test account. Repository-wide lint still reports retained legacy violations.
+- Next incomplete task is an Android development-build smoke test for layout, TalkBack, text size, audio/haptics, backgrounding and navigation. Independently, implement catalogue and account history integration when its prerequisites exist.

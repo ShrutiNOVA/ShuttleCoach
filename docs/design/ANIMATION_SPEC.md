@@ -7,4 +7,6 @@
 | PHASE | Countdown, movement and recovery readouts update from actual timer | Immediate | Text and SVG progress derived from the clock. Same behavior with reduced motion. |
 | WELCOME | Return the shuttle to centre after a drag | Interruptible spring with speed 18 and bounciness 6 | RN Animated spring on gesture release. Reduced motion resets immediately. Stop on unmount. |
 
-Scoop nav, floating hero, mascot bounce and repeating spotlight effects were excluded from the redesigned path because they compete with instructions. Reanimated and Gesture Handler remain available for the existing mini-game. Skia, Lottie and shared-element transitions add integration overhead for this purpose.
+Scoop nav, floating hero, mascot bounce and repeating spotlight effects were excluded from the redesigned path because they compete with instructions. The redesigned mini-game uses React Native PanResponder and Animated. Skia, Lottie and shared-element transitions add integration overhead for this purpose.
+
+Browser verification covered step navigation with reduced motion, the clock-driven phase changes, and shuttle drag/reset in both motion modes. Native motion and device performance remain pending.

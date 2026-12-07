@@ -1,0 +1,50 @@
+# ShuttleCoach redesign verification
+
+Feature milestone `6ac761e` on `feat/autonomous-ui-redesign`. Baseline `9b14887` with the original checkout's uncommitted mobile changes. The redesign branch lives in an isolated worktree.
+
+## Visual comparisons
+
+The baseline and redesign use the same 390 × 844 browser viewport where matched screenshots exist. The active comparison uses repetition 1 with a five-second active interval. The two summaries intentionally use their verified countdown configurations, five seconds on the baseline and three on the redesign.
+
+- [Dashboard before and after](design-audit/compare-home.webp)
+- [Movement picker before and after](design-audit/compare-movement.webp)
+- [Live practice before and after](design-audit/compare-active.webp)
+- [Summary before and after](design-audit/compare-summary.webp)
+- [Baseline and redesigned captures](design-audit/)
+- [Responsive dashboard and court captures](design-audit/responsive/)
+
+The dashboard photo was re-centred after visual review so the player's face remained clear of the headline at narrow widths. The settings switch regained normal native proportions while keeping space around the control. Browser QA surfaced invalid SVG attributes on the progress ring and an Expo Image label that did not reach the actual web image. Both were corrected. The web document now has a page title. Session launches leave the normal tab bar behind so the timer and live controls can use the viewport.
+
+## Practice workflow
+
+- Chrome exercised all six setup steps, switching difficulty, the Easy pair rule, unavailable Medium centre nodes, independent opponent selections, local Drive eligibility, and back-navigation selection retention. Presets, stepper, duration estimate, countdown cancellation and restart were exercised.
+- A real-time four-repetition run at 5 seconds active, 3 seconds recovery and 3 seconds ready showed 0:32, froze while paused, resumed, progressed through recovery and completed with 4/4 app-timed repetitions. Five deterministic tests cover phase progression, fractional pause, delayed ticks, early stop and local Drive cues.
+- The browser flow exercised a simulated hidden-tab event and required an explicit resume. The stop dialog was dismissed once, then confirmed. History displayed both completed and stopped records. Reload preserved the session details and reduced-motion preference.
+- Empty and malformed-storage states were exercised. The malformed record was left intact. History remained keyboard-accessible in the error state.
+
+## Mobile layout and accessibility
+
+| Screen or state | Visual review | Interaction and accessibility |
+| --- | --- | --- |
+| Home, weekly activity | Captured at 360, 390, 412 and 430 widths | Primary action and navigation verified. Axe passed on the home screen. |
+| Difficulty and movement | Captured at 390, with court captures at all four widths | Selection, paired Easy positions, disabled Medium centre zones and 48-point marker targets verified. Axe passed on both screens. |
+| Opponent targets, shots, timing, review | Captured at 390 | No horizontal overflow at all four widths. Selected states, validation and duration verified. |
+| Countdown, active, recovery and pause | Captured at 390 | Countdown layout and cancellation checked at all four widths. Live controls, timer and phase cues verified in Chrome. |
+| Stop, completion and history detail | Captured at 390 | Confirm, dismiss, complete, save, reload and local storage error behavior verified. |
+| Training Hub and lesson | Captured at 390 | Tabs and lesson navigation verified in Chrome. |
+| Profile and welcome | Captured at 390 | Preferences persisted across reload. Axe passed on Profile. Welcome entry, return and shuttle drag verified with standard and reduced motion. |
+
+Chrome sizes were 360 × 800, 390 × 844, 412 × 915 and 430 × 932. Axe used WCAG 2 A/AA and 2.1 AA tags on Home, Profile, Difficulty and Movement. Ink on chalk measured 13.44:1, muted text on chalk 6.11:1 and the live readout 14.04:1. The lime action measured 11.76:1 with ink text. Court labels, check marks and disabled semantics supplement color. The full automated browser run used Chrome's reduced-motion setting. Native accessibility settings, on-device text scaling, screen readers and audio interruptions require device testing.
+
+## Builds and performance
+
+- Node 24.15 clean dependency install, TypeScript, scoped ESLint, five tests, Expo dependency check and Expo Doctor 20/20 passed. Production Expo exports passed for web and Android.
+- The Android Hermes bundle is about 3.2 MB. The web entry is about 298 KB gzipped and the separately loaded practice route about 14 KB gzipped. The 1200 × 800 dashboard photo is about 182 KB. These are build measurements. Device frame rate, battery cost and cold-start latency require hardware measurements.
+- The live clock uses a monotonic deadline and only changes displayed state when the phase or rendered second changes. Timer rendering and transitions run independently.
+- Repository-wide lint still reports 163 errors and 17 warnings in retained legacy dashboard, navigation, welcome and theme files. The new routes, redesigned components and tests pass lint. The dependency audit still reports three moderate findings through Expo's fingerprinting stack. The automated force fix would downgrade Expo across major versions.
+
+## Remaining verification and integration
+
+- This environment has no Android emulator, connected Android device or Xcode simulator. Android export verifies bundling only. Native rendering, screen readers, phase haptics, speech and real lifecycle interruptions remain unverified.
+- The frontend uses the existing local shot options with its documented Drive gate. The Java service has a stricter position-pair model, but the checkout has no connected frontend auth or catalogue endpoint and no rule-row export. Server-side pair validity cannot be guaranteed from the local catalogue. History and preferences are device-local. No account sync is represented in the UI.
+- The original checkout's unpublished changes were preserved. The feature branch contains the redesign, and no backend or database files changed.
