@@ -1,6 +1,6 @@
 # Screen specifications
 
-- Home leads with an editorial badminton image and Start practice. The genuine empty or latest-session state sits below it. Training links and bottom navigation remain within reach.
+- Home leads with an editorial badminton image and Start practice. A practice streak card sits directly below it. It displays the device-local Monday–Sunday week, marks completed-session days with a flame, and shows a consecutive-day total. The current day stays open until midnight. An expired streak returns to zero while each completed day of the displayed week stays marked. A stopped session does not count. Dates use the journal’s session start date, consistent with the weekly goal. The genuine empty or latest-session state follows. Training links and bottom navigation remain within reach.
 - Setup always has six stages, a persistent continue button, explicit current progress, safe back navigation, court-specific instructions and a separate title for every completed choice.
 - Movement and opponent target selection each show both halves and the net. Available markers have a 48 point control. Confirmations use text as well as color. Easy uses one row, Medium uses front and back, Hard offers six destinations.
 - Timing uses a bounded repetition stepper, quick presets, and explicit active and recovery labels. Review shows the calculated time including countdown and excluding final recovery.

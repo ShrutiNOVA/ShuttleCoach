@@ -48,3 +48,9 @@ Chrome sizes were 360 × 800, 390 × 844, 412 × 915 and 430 × 932. Axe used WC
 - This environment has no Android emulator, connected Android device or Xcode simulator. Android export verifies bundling only. Native rendering, screen readers, phase haptics, speech and real lifecycle interruptions remain unverified.
 - The frontend uses the existing local shot options with its documented Drive gate. The Java service has a stricter position-pair model, but the checkout has no connected frontend auth or catalogue endpoint and no rule-row export. Server-side pair validity cannot be guaranteed from the local catalogue. History and preferences are device-local. No account sync is represented in the UI.
 - The original checkout's unpublished changes were preserved. The feature branch contains the redesign, and no backend or database files changed.
+
+## Dashboard practice streak follow-up
+
+[Previous dashboard without the streak card](design-audit/redesign/home.png) · [New streak card with test journal records](design-audit/redesign/home-practice-streak.png)
+
+Chrome verified the card at 360, 390 and 603 pixels with dated journal fixtures. Completed days showed flames, the current day was outlined, and stopped sessions remained unmarked. The browser clock advanced through local midnight and reset the count while preserving completed weekdays. The reduced-motion variant stayed still. The standard variant animated on entry. The 360-pixel dashboard passed the same axe WCAG A/AA scan. Calendar tests also passed with Asia/Kolkata and America/New_York timezones.

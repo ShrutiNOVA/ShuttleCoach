@@ -4,6 +4,7 @@
 | --- | --- | --- | --- |
 | PRESS | Press a control and release, immediate tonal response | Immediate, reverses on release | Pressable styling, unchanged for reduced motion |
 | STEP | New setup section enters from 6 points below, opacity .75 to 1 | 150 ms ease-out | RN Animated native transform/opacity. Stop on unmount. Skip when system or local reduced motion is on. |
+| STREAK | Flames for completed practice days flicker when Home gains focus | Four cycles of 380 ms up and 550 ms down | RN Animated transform. Inactive days and reduced motion use static markers. Stops when Home loses focus. |
 | PHASE | Countdown, movement and recovery readouts update from actual timer | Immediate | Text and SVG progress derived from the clock. Same behavior with reduced motion. |
 | WELCOME | Return the shuttle to centre after a drag | Interruptible spring with speed 18 and bounciness 6 | RN Animated spring on gesture release. Reduced motion resets immediately. Stop on unmount. |
 

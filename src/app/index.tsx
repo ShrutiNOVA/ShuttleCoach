@@ -5,6 +5,9 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Copy, IconButton, Page, Panel, Tap } from '@/components/journal/Primitives';
 import { Icon } from '@/components/journal/Icon';
 import { colors } from '@/components/journal/tokens';
+import { PracticeStreak } from '@/components/journal/PracticeStreak';
+import { getPracticeActivity } from '@/features/practice/activity';
+import { usePracticeDay } from '@/hooks/use-practice-day';
 import { SessionCard } from '@/components/journal/SessionCard';
 import { useJournal } from '@/features/practice/JournalContext';
 
@@ -14,11 +17,8 @@ export default function HomeScreen() {
   const { records, loaded, storageError, preferences } = useJournal();
   const mostRecent = records[0];
 
-  const today = new Date();
-  const weekStart = new Date(today);
-  weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-  weekStart.setHours(0, 0, 0, 0);
-  const thisWeek = records.filter((record) => record.status === 'complete' && new Date(record.date) >= weekStart).length;
+  const today = usePracticeDay();
+  const { week, streak, sessionsThisWeek: thisWeek } = getPracticeActivity(records, today);
 
   return (
     <Page>
@@ -38,6 +38,9 @@ export default function HomeScreen() {
         </View>
         <Button label="Start practice" icon="arrow" onPress={() => router.push('/practice')} />
       </View>
+      {loaded && (!storageError || records.length > 0) && (
+        <PracticeStreak week={week} streak={streak} reduceMotion={preferences.reduceMotion} />
+      )}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Copy variant="section" heading>This week</Copy>

@@ -6,3 +6,5 @@
 - Verified with Chrome at four mobile sizes, five clock and local cue tests, TypeScript, scoped lint, Expo dependency validation, Expo Doctor 20/20, web export and Android bundle export. See [QA report](docs/design/QA_REPORT.md).
 - Remaining native verification requires an Android test device or emulator. Authoritative catalogue and signed-in history require a running frontend API contract and test account. Repository-wide lint still reports retained legacy violations.
 - Next incomplete task is an Android development-build smoke test for layout, TalkBack, text size, audio/haptics, backgrounding and navigation. Independently, implement catalogue and account history integration when its prerequisites exist.
+
+- Dashboard follow-up added a practice streak using device-local journal records, Monday–Sunday markers and a rollover after a fully missed day. Four dedicated calendar tests cover duplicates, stopped sessions, rollover and local day semantics.

@@ -22,6 +22,11 @@ export const colors = {
   court: '#2E5B46',
   courtFar: '#244B3D',
   courtLine: '#A9C3A9',
+  streakSurface: '#FBE7D4',
+  streakLine: '#F1C4A2',
+  streakFlame: '#BD471A',
+  streakCore: '#FFD182',
+  streakInk: '#9C3414',
 } as const;
 
 const sans = Platform.select({ android: 'sans-serif', web: 'system-ui', default: 'System' });

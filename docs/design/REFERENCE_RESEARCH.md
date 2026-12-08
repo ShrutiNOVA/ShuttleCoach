@@ -23,3 +23,7 @@ The following captures show public reference pages at 412 × 915. The Nike and A
 - [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/), [Expo Speech](https://docs.expo.dev/versions/v58.0.0/sdk/speech/) and [Expo Router](https://docs.expo.dev/router/introduction/) anchor compatibility.
 - [React Native AccessibilityInfo](https://reactnative.dev/docs/accessibilityinfo), [Pressable](https://reactnative.dev/docs/pressable) and [Animated](https://reactnative.dev/docs/animated) support platform settings, immediate feedback and interruptible transitions.
 - React Native Paper offers batteries-included controls. React Native Reusables offers copy-in primitives with a styling stack. The existing Expo UI, RN primitives and SVG cover this set of screens with less integration cost and a more consistent cross-platform appearance.
+
+## Practice streak
+
+The dashboard uses a compact seven-day row and a separate consecutive-day count. A flame appears only for a day with completed practice, with a muted dot for the remaining days and an outline for today. The activity calendar and restrained use of a flame for daily continuity informed the layout. [Apple Fitness activity history](https://support.apple.com/en-gb/guide/iphone/iph4c34a8a95/27/ios/27) · [Duolingo streak design](https://blog.duolingo.com/streak-milestone-design-animation/)
