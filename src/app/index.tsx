@@ -30,7 +30,7 @@ export default function HomeScreen() {
         <IconButton label="Open profile" icon="profile" onPress={() => router.navigate('/profile')} />
       </View>
       <View style={styles.hero}>
-        <Image accessibilityLabel="Badminton player lunging toward a shuttle on an indoor court" source={hero} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" />
+        <Image accessibilityLabel="Badminton player leaping for an overhead smash on an indoor court" source={hero} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "60%", top: "50%" }} />
         <LinearGradient colors={['rgba(10, 30, 21, .9)', 'rgba(10, 30, 21, .07)']} start={{ x: 0, y: 0 }} end={{ x: 0.86, y: 0.55 }} style={StyleSheet.absoluteFill} />
         <View style={styles.heroCopy}>
           <Copy variant="label" color={colors.accent}>BADMINTON FOOTWORK</Copy>

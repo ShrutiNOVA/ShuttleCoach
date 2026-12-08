@@ -54,3 +54,7 @@ Chrome sizes were 360 × 800, 390 × 844, 412 × 915 and 430 × 932. Axe used WC
 [Previous dashboard without the streak card](design-audit/redesign/home.png) · [New streak card with test journal records](design-audit/redesign/home-practice-streak.png)
 
 Chrome verified the card at 360, 390 and 603 pixels with dated journal fixtures. The original browser run verified flames for completed days and the current-day outline. A follow-up regression test verified that saved early stops also light the day, without increasing the completed-session goal. The browser clock advanced through local midnight and reset the count while preserving completed weekdays. The reduced-motion variant stayed still. The standard variant animated on entry. The 360-pixel dashboard passed the same axe WCAG A/AA scan. Calendar tests also passed with Asia/Kolkata and America/New_York timezones.
+
+## Dashboard hero photo follow-up
+
+Replaced the lunge photo with an original generated image of a male badminton player leaping for a jump smash. Exported as a 1200 × 800 JPEG. Verified the crop, headline and primary action at 360 and 603 pixels in Chrome. [Previous dashboard](design-audit/redesign/home.png) · [Updated mobile dashboard](design-audit/redesign/home-jump-smash.png) · [Badminton action photography reference](https://www.wyseactivehub.com/gallery)

@@ -10,3 +10,5 @@
 - Dashboard follow-up added a practice streak using device-local journal records, Monday–Sunday markers and a rollover after a fully missed day. Four dedicated calendar tests cover duplicates, stopped sessions, rollover and local day semantics.
 
 - Streak eligibility now uses saved practice days, including early stops. The weekly goal still counts completed sessions. Regression coverage includes consecutive December 7 and 8 records.
+
+- The dashboard hero now uses an original jump-smash image, verified in Chrome at 360 and 603 pixels.
