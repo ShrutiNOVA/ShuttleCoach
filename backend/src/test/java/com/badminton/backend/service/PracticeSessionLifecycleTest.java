@@ -5,6 +5,7 @@ import com.badminton.backend.entity.PracticePhase;
 import com.badminton.backend.entity.ActiveTimerType;
 import com.badminton.backend.entity.SessionSequenceStep;
 import com.badminton.backend.repository.*;
+import com.badminton.backend.security.CurrentProfileProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.Optional;
@@ -19,17 +20,40 @@ class PracticeSessionLifecycleTest {
     SessionPositionSelectionRepository positions = mock(SessionPositionSelectionRepository.class);
     SessionShotSelectionRepository shots = mock(SessionShotSelectionRepository.class);
     PracticeSessionServiceImpl service;
+    CurrentProfileProvider currentProfileProvider = mock(CurrentProfileProvider.class);
     UUID user = UUID.randomUUID(), sessionId = UUID.randomUUID();
 
     @BeforeEach void setup() {
         service = new PracticeSessionServiceImpl(sessions, mock(CourtPositionRepository.class), mock(ShotTypeRepository.class),
                 positions, shots, steps,
-                mock(PositionPairShotRuleService.class), mock(ProfileService.class));
+                mock(PositionPairShotRuleService.class), currentProfileProvider);
+        when(currentProfileProvider.getCurrentProfileId()).thenReturn(user);
     }
 
     @Test void directCompletionIsRejected() {
         assertThrows(IllegalStateException.class, () -> service.completeSession(user, sessionId));
         assertThrows(IllegalStateException.class, () -> service.completeCurrentRepetition(user, sessionId));
+    }
+
+    @Test void callerCannotSubstituteAnotherUserIdForSessionReadOrLifecycle() {
+        UUID otherUser = UUID.randomUUID();
+
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> service.getSessionDetails(otherUser, sessionId));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> service.completeMove(otherUser, sessionId));
+        verify(sessions, never()).findByIdAndUserId(sessionId, otherUser);
+        verify(sessions, never()).findByIdAndUserIdForUpdate(sessionId, otherUser);
+    }
+
+    @Test void sessionHistoryUsesAuthenticatedOwner() {
+        var pageable = org.springframework.data.domain.PageRequest.of(0, 10);
+        when(sessions.findByUserIdOrderByCreatedAtDesc(user, pageable))
+                .thenReturn(org.springframework.data.domain.Page.empty(pageable));
+
+        service.getSessionHistory(user, pageable);
+
+        verify(sessions).findByUserIdOrderByCreatedAtDesc(user, pageable);
     }
 
     @Test void earlyTerminationRequiresReasonAndPersistsAbandoned() {

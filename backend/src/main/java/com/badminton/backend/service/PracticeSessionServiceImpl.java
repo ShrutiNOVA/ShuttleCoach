@@ -24,6 +24,8 @@ import com.badminton.backend.repository.SessionPositionSelectionRepository;
 import com.badminton.backend.repository.SessionSequenceStepRepository;
 import com.badminton.backend.repository.SessionShotSelectionRepository;
 import com.badminton.backend.repository.ShotTypeRepository;
+import com.badminton.backend.security.CurrentProfileProvider;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,7 +51,7 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
     private final SessionShotSelectionRepository sessionShotSelectionRepository;
     private final SessionSequenceStepRepository sessionSequenceStepRepository;
     private final PositionPairShotRuleService positionPairShotRuleService;
-    private final ProfileService profileService;
+    private final CurrentProfileProvider currentProfileProvider;
 
     public PracticeSessionServiceImpl(
             PracticeSessionRepository practiceSessionRepository,
@@ -59,7 +61,7 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
             SessionShotSelectionRepository sessionShotSelectionRepository,
             SessionSequenceStepRepository sessionSequenceStepRepository,
             PositionPairShotRuleService positionPairShotRuleService,
-            ProfileService profileService
+            CurrentProfileProvider currentProfileProvider
     ) {
         this.practiceSessionRepository = practiceSessionRepository;
         this.courtPositionRepository = courtPositionRepository;
@@ -68,7 +70,7 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
         this.sessionShotSelectionRepository = sessionShotSelectionRepository;
         this.sessionSequenceStepRepository = sessionSequenceStepRepository;
         this.positionPairShotRuleService = positionPairShotRuleService;
-        this.profileService = profileService;
+        this.currentProfileProvider = currentProfileProvider;
     }
 
     @Override
@@ -81,14 +83,12 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
     @Override
     @Transactional(readOnly = true)
     public Page<PracticeSessionHistoryItemResponse> getSessionHistory(UUID userId, Pageable pageable) {
-        if (userId == null) {
-            throw new IllegalArgumentException("userId must not be null");
-        }
+        UUID ownerId = requireAuthenticatedOwner(userId);
         if (pageable == null) {
             throw new IllegalArgumentException("pageable must not be null");
         }
 
-        return practiceSessionRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable)
+        return practiceSessionRepository.findByUserIdOrderByCreatedAtDesc(ownerId, pageable)
                 .map(this::toHistoryItemResponse);
     }
 
@@ -182,9 +182,8 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
             UUID userId,
             CreatePracticeSessionRequest request
     ) {
-        if (userId == null) {
-            throw new IllegalArgumentException("userId must not be null");
-        }
+        Profile profile = currentProfileProvider.getCurrentProfile();
+        requireRequestedOwner(userId, profile.getId());
         if (request == null) {
             throw new IllegalArgumentException("request must not be null");
         }
@@ -255,10 +254,6 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
             throw new IllegalArgumentException(
                     "No valid position-pair and shot-type combinations match the selected IDs");
         }
-
-        Profile profile = profileService.getProfileById(userId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Profile not found for userId: " + userId));
 
         Collections.shuffle(validCombinations);
 
@@ -578,11 +573,21 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
     }
 
     private void validateOwnershipIds(UUID userId, UUID sessionId) {
-        if (userId == null) {
-            throw new IllegalArgumentException("userId must not be null");
-        }
+        requireAuthenticatedOwner(userId);
         if (sessionId == null) {
             throw new IllegalArgumentException("sessionId must not be null");
+        }
+    }
+
+    private UUID requireAuthenticatedOwner(UUID requestedUserId) {
+        UUID authenticatedProfileId = currentProfileProvider.getCurrentProfileId();
+        requireRequestedOwner(requestedUserId, authenticatedProfileId);
+        return authenticatedProfileId;
+    }
+
+    private void requireRequestedOwner(UUID requestedUserId, UUID authenticatedProfileId) {
+        if (requestedUserId == null || !authenticatedProfileId.equals(requestedUserId)) {
+            throw new AccessDeniedException("Requested user does not match the authenticated user");
         }
     }
 
