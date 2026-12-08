@@ -151,7 +151,7 @@ const path = require('node:path');
     await page.getByRole('tab',{name:'Home',exact:true}).click();
     const streakCard = page.getByRole('heading',{name:'Practice streak',exact:true}).locator('..');
     await streakCard.getByLabel('1 day in a row',{exact:true}).waitFor();
-    await streakCard.getByLabel(/Practice completed, today$/).waitFor();
+    await streakCard.getByLabel(/Practised, today$/).waitFor();
     assert.equal(await streakCard.locator('svg').count(), 1);
     await page.close();
     const broken = await browser.newPage({viewport:{width:390,height:844},isMobile:true});

@@ -20,11 +20,10 @@ export function getPracticeActivity(records: readonly Pick<SessionRecord, 'date'
   let sessionsThisWeek = 0;
 
   for (const record of records) {
-    if (record.status !== 'complete') continue;
     const day = new Date(record.date);
     if (!Number.isFinite(day.getTime()) || day >= tomorrow) continue;
     practiced.add(dayKey(day));
-    if (day >= monday) sessionsThisWeek += 1;
+    if (record.status === 'complete' && day >= monday) sessionsThisWeek += 1;
   }
 
   const todayKey = dayKey(today);

@@ -8,3 +8,5 @@
 - Next incomplete task is an Android development-build smoke test for layout, TalkBack, text size, audio/haptics, backgrounding and navigation. Independently, implement catalogue and account history integration when its prerequisites exist.
 
 - Dashboard follow-up added a practice streak using device-local journal records, Monday–Sunday markers and a rollover after a fully missed day. Four dedicated calendar tests cover duplicates, stopped sessions, rollover and local day semantics.
+
+- Streak eligibility now uses saved practice days, including early stops. The weekly goal still counts completed sessions. Regression coverage includes consecutive December 7 and 8 records.

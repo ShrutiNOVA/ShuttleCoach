@@ -66,7 +66,7 @@ export function PracticeStreak({ week, streak, reduceMotion }: Props) {
         <View style={styles.week}>
           {week.map((day) => (
             <View key={day.key} style={styles.day} accessible accessibilityRole="text"
-              accessibilityLabel={`${fullDate.format(day.date)}: ${day.practiced ? 'Practice completed' : 'No practice'}${day.today ? ', today' : ''}`}>
+              accessibilityLabel={`${fullDate.format(day.date)}: ${day.practiced ? 'Practised' : 'No practice'}${day.today ? ', today' : ''}`}>
               <Copy variant="label" color={day.today ? colors.spruce : colors.muted} style={styles.weekday}>
                 {shortDay.format(day.date)}
               </Copy>

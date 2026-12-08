@@ -26,4 +26,4 @@ The following captures show public reference pages at 412 × 915. The Nike and A
 
 ## Practice streak
 
-The dashboard uses a compact seven-day row and a separate consecutive-day count. A flame appears only for a day with completed practice, with a muted dot for the remaining days and an outline for today. The activity calendar and restrained use of a flame for daily continuity informed the layout. [Apple Fitness activity history](https://support.apple.com/en-gb/guide/iphone/iph4c34a8a95/27/ios/27) · [Duolingo streak design](https://blog.duolingo.com/streak-milestone-design-animation/)
+The dashboard uses a compact seven-day row and a separate consecutive-day count. A flame appears only for a day with a saved practice session, with a muted dot for the remaining days and an outline for today. The activity calendar and restrained use of a flame for daily continuity informed the layout. [Apple Fitness activity history](https://support.apple.com/en-gb/guide/iphone/iph4c34a8a95/27/ios/27) · [Duolingo streak design](https://blog.duolingo.com/streak-milestone-design-animation/)
