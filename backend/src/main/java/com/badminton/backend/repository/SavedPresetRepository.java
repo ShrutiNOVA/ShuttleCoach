@@ -12,5 +12,4 @@ public interface SavedPresetRepository extends JpaRepository<SavedPreset, UUID> 
 
     Optional<SavedPreset> findByIdAndUserId(UUID id, UUID userId);
 
-    long deleteByIdAndUserId(UUID id, UUID userId);
 }

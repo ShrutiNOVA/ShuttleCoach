@@ -15,8 +15,6 @@ import java.util.Optional;
 public interface PracticeSessionRepository extends JpaRepository<PracticeSession, UUID> {
     Optional<PracticeSession> findByIdAndUserId(UUID id, UUID userId);
 
-    long deleteByIdAndUserId(UUID id, UUID userId);
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select ps from PracticeSession ps where ps.id = :id and ps.userId = :userId")
     Optional<PracticeSession> findByIdAndUserIdForUpdate(

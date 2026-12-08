@@ -13,8 +13,10 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.web.SecurityFilterChain;
+
+import java.util.UUID;
 
 @Configuration
 public class SecurityConfig {
@@ -26,16 +28,48 @@ public class SecurityConfig {
     ) {
         String jwkSetUri = supabaseUrl.replaceAll("/+$", "")
                 + "/auth/v1/.well-known/jwks.json";
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwkSetUri)
+                .jwsAlgorithms(algorithms -> {
+                    algorithms.add(SignatureAlgorithm.RS256);
+                    algorithms.add(SignatureAlgorithm.ES256);
+                })
+                .build();
 
-        OAuth2TokenValidator<Jwt> issuerAndTimestamp = JwtValidators.createDefaultWithIssuer(issuer);
+        decoder.setJwtValidator(tokenValidator(issuer));
+        return decoder;
+    }
+
+    static OAuth2TokenValidator<Jwt> tokenValidator(String issuer) {
+        return new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(issuer),
+                authenticatedAudienceValidator(),
+                uuidSubjectValidator());
+    }
+
+    static OAuth2TokenValidator<Jwt> authenticatedAudienceValidator() {
         OAuth2TokenValidator<Jwt> audience = jwt -> jwt.getAudience().contains("authenticated")
                 ? org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.success()
                 : org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.failure(
                         new org.springframework.security.oauth2.core.OAuth2Error(
                                 "invalid_token", "Required audience 'authenticated' is missing", null));
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(issuerAndTimestamp, audience));
-        return decoder;
+        return audience;
+    }
+
+    static OAuth2TokenValidator<Jwt> uuidSubjectValidator() {
+        return jwt -> {
+            String subject = jwt.getSubject();
+            try {
+                if (subject != null && !subject.isBlank()
+                        && UUID.fromString(subject).toString().equalsIgnoreCase(subject)) {
+                    return org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.success();
+                }
+            } catch (IllegalArgumentException ignored) {
+                // Rejected below as an invalid subject claim.
+            }
+            return org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.failure(
+                    new org.springframework.security.oauth2.core.OAuth2Error(
+                            "invalid_token", "JWT subject must be a UUID", null));
+        };
     }
 
     @Bean
