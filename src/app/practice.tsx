@@ -1,18 +1,29 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { AccessibilityInfo, AppState, BackHandler } from 'react-native';
-import { router, useFocusEffect, useNavigation, usePreventRemove } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
 import { cue, primeAudio, stopSpeech } from '@/features/practice/audio';
 import { advance, clockReducer, toRecord } from '@/features/practice/clock';
 import { useJournal } from '@/features/practice/JournalContext';
-import { Live, Summary } from '@/features/practice/Live';
-import { initialPlan, makeCues, movementName, targetName, type SessionRecord } from '@/features/practice/model';
+import { Live } from '@/features/practice/Live';
+import { initialPlan, makeCues, movementName, targetName, type PracticePlan, type SessionRecord } from '@/features/practice/model';
 import { Setup, setupStepCount } from '@/features/practice/Setup';
 
+import { Copy, Page } from '@/components/journal/Primitives';
+import { Debrief } from '@/features/practice/debrief/Debrief';
+
 export default function PracticeScreen() {
+  const { repeat } = useLocalSearchParams<{ repeat?: string }>();
+  const { loaded, records } = useJournal();
+  if (repeat && !loaded) return <Page><Copy>Loading practice settings…</Copy></Page>;
+  const seed = records.find(({ id }) => id === repeat)?.plan ?? initialPlan;
+  return <PracticeFlow key={repeat ?? 'new'} seed={seed} />;
+}
+
+function PracticeFlow({ seed }: { seed: PracticePlan }) {
   const navigation = useNavigation();
   const { preferences, saveRecord } = useJournal();
   const [step, setStep] = useState(1);
-  const [plan, setPlan] = useState(initialPlan);
+  const [plan, setPlan] = useState(seed);
   const [session, dispatch] = useReducer(clockReducer, null);
   const [stoppedRecord, setStoppedRecord] = useState<SessionRecord | null>(null);
   const [confirmStop, setConfirmStop] = useState(false);
@@ -26,6 +37,7 @@ export default function PracticeScreen() {
   const phase = session?.phase;
   const paused = session?.paused;
   const rep = session?.rep ?? 0;
+  const sessionId = session?.id;
   const liveCue = session?.cues[rep - 1];
   const readySecond = phase === 'ready' && session ? Math.ceil(session.remainingMs / 1000) : 0;
 
@@ -74,6 +86,10 @@ export default function PracticeScreen() {
     const tone = phase === 'recovery' ? 480 : phase === 'ready' ? 750 : phase === 'complete' ? 1150 : 960;
     cue({ text, tone: cadence ? tone : undefined, voice, haptic: preferences.haptics && phase !== 'ready' });
   }, [phase, paused, cadence, voice, preferences.haptics, liveCue, readySecond]);
+
+  useEffect(() => {
+    if (phase === 'active' && sessionId && !paused) dispatch({ type: 'issueCue', id: sessionId, rep });
+  }, [phase, sessionId, rep, paused]);
 
   useEffect(() => {
     if (session?.phase === 'complete') saveRecord(toRecord(session));
@@ -142,7 +158,13 @@ export default function PracticeScreen() {
 
   const summary = stoppedRecord ?? completeRecord;
   if (summary) {
-    return <Summary record={summary} onHome={() => router.replace('/')} onHistory={() => router.replace('/history')} />;
+    return <Debrief key={summary.id} record={summary} onHome={() => router.replace('/')} onHistory={() => router.replace('/history')}
+      onTrain={() => {
+        setPlan(summary.plan);
+        setStep(1);
+        setStoppedRecord(null);
+        dispatch({ type: 'reset' });
+      }} />;
   }
 
   const toggleAudio = () => {

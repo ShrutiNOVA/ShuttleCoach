@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   Platform, Pressable, ScrollView, StyleSheet, Text, View,
-  type PressableProps, type StyleProp, type TextStyle, type ViewStyle,
+  type PressableProps, type ScrollViewProps, type StyleProp, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -61,11 +61,16 @@ export function IconButton({ label, icon, onPress, dark = false, disabled = fals
   );
 }
 
-export function Page({ children, dark = false, footer }: { children: ReactNode; dark?: boolean; footer?: ReactNode }) {
+export function Page({ children, dark = false, footer, scrollProps }: {
+  children: ReactNode;
+  dark?: boolean;
+  footer?: ReactNode;
+  scrollProps?: Pick<ScrollViewProps, 'onLayout' | 'onScroll' | 'scrollEventThrottle'>;
+}) {
   return (
     <SafeAreaView edges={footer ? ['top', 'bottom'] : ['top']} style={[styles.page, dark && styles.live]}>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}
+      <ScrollView {...scrollProps} style={styles.scroll} contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>

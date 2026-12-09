@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Button, Copy, IconButton, Intro, Page, Panel } from '@/components/journal/Primitives';
+import { Button, Copy, Intro, Page, Panel } from '@/components/journal/Primitives';
 import { SessionCard } from '@/components/journal/SessionCard';
 import { colors } from '@/components/journal/tokens';
 import { useJournal } from '@/features/practice/JournalContext';
-import { clockText, practiceName, movementName, targetName } from '@/features/practice/model';
+import { Debrief } from '@/features/practice/debrief/Debrief';
 
 export default function HistoryScreen() {
   const { session } = useLocalSearchParams<{ session?: string }>();
@@ -11,24 +11,9 @@ export default function HistoryScreen() {
   const active = records.find(({ id }) => id === session);
 
   if (active) {
-    const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(active.date));
-    return (
-      <Page>
-        <IconButton label="Back to history" icon="back" onPress={() => router.navigate('/history')} />
-        <Intro title={practiceName(active.plan)} subtitle={date} />
-        <Panel>
-          <Copy variant="card" heading>{active.status === 'complete' ? 'Completed' : 'Stopped early'}</Copy>
-          <Copy>{active.timedReps} of {active.plan.reps} app-timed repetitions · {clockText(active.seconds)}</Copy>
-        </Panel>
-        <Panel>
-          <Copy variant="card" heading>Session plan</Copy>
-          <Copy color={colors.muted}>{active.plan.active}s active · {active.plan.rest}s recovery</Copy>
-          <Copy>Movement · {active.plan.players.map(movementName).join(', ')}</Copy>
-          <Copy>Targets · {active.plan.opponents.map(targetName).join(', ')}</Copy>
-          <Copy>Shots · {active.plan.shots.join(', ')}</Copy>
-        </Panel>
-      </Page>
-    );
+    return <Debrief key={active.id} record={active} onHome={() => router.navigate('/')}
+      backToHistory={() => router.navigate('/history')}
+      onTrain={() => router.push({ pathname: '/practice', params: { repeat: active.id } })} />;
   }
 
   return (

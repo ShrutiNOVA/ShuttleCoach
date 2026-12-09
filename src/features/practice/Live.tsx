@@ -1,10 +1,9 @@
 import { Modal, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Icon } from '@/components/journal/Icon';
-import { Button, Copy, IconButton, Page, Panel } from '@/components/journal/Primitives';
+import { Button, Copy, IconButton, Page } from '@/components/journal/Primitives';
 import { colors } from '@/components/journal/tokens';
 import { phaseSeconds, type LiveSession } from './clock';
-import { clockText, practiceName, movementName, targetName, type SessionRecord } from './model';
+import { movementName, targetName } from './model';
 import { useJournal } from './JournalContext';
 import { LiveCourt } from './LiveCourt';
 
@@ -95,30 +94,6 @@ export function Live({ session, muted, onMute, onPause, onStopRequest, onStop, c
   );
 }
 
-export function Summary({ record, onHome, onHistory }: { record: SessionRecord; onHome: () => void; onHistory: () => void }) {
-  const complete = record.status === 'complete';
-  return (
-    <Page footer={<Button label="Back to home" icon="arrow" onPress={onHome} />}>
-      <View style={styles.resultHero}>
-        <View style={styles.resultIcon}><Icon name={complete ? 'check' : 'stop'} size={30} /></View>
-        <Copy variant="title" heading color={colors.canvas}>{complete ? 'Practice complete' : 'Practice stopped'}</Copy>
-        <Copy color={colors.liveMuted}>{practiceName(record.plan)}</Copy>
-      </View>
-      <Panel>
-        <View style={styles.resultRow}>
-          <View style={styles.flex}><Copy variant="title">{record.timedReps}/{record.plan.reps}</Copy><Copy variant="small" color={colors.muted}>App-timed repetitions</Copy></View>
-          <View style={styles.flex}><Copy variant="title">{clockText(record.seconds)}</Copy><Copy variant="small" color={colors.muted}>Session time</Copy></View>
-        </View>
-      </Panel>
-      <Panel>
-        <Copy variant="card" heading>Shots in your plan</Copy>
-        <Copy color={colors.muted}>{record.plan.shots.join(' · ')}</Copy>
-      </Panel>
-      <Button label="View session history" secondary icon="chevron" onPress={onHistory} />
-    </Page>
-  );
-}
-
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   phase: { gap: 3, flex: 1 },
@@ -129,7 +104,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrim: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20, backgroundColor: colors.scrim },
   dialog: { backgroundColor: colors.paper, padding: 20, borderRadius: 18, gap: 10, width: '100%', maxWidth: 420 },
-  resultHero: { backgroundColor: colors.live, borderRadius: 24, padding: 22, gap: 10, marginTop: 12 },
-  resultIcon: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent, marginBottom: 8 },
-  resultRow: { flexDirection: 'row', gap: 16 },
 });

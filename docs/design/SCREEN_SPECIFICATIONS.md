@@ -6,3 +6,9 @@
 - Timing uses a bounded repetition stepper, quick presets, and explicit active and recovery labels. Review shows the calculated time including countdown and excluding final recovery.
 - Countdown shows the first actionable cue and a cancel action. Live practice shows repetition, phase, countdown, movement, shot and opposing target. The live court shares the setup scene and shows separate body movement and illustrative shuttle paths, with an amber return path during recovery. The five shot types use distinct flight profiles and the cue animation follows pause and resume. Pause and stop remain named. Completion separates timed repetitions from session configuration.
 - Training Hub presents footwork lessons and their existing guidance with a route into setup. History lists actual local session records and handles empty or unavailable storage. Profile groups audio, goals, court display and accessibility settings.
+
+## Practice Debrief
+
+- Completed and stopped sessions use the same report. The hero and status text distinguish their outcomes. Historical difficulty labels appear when stored.
+- The report leads with timed reps and session duration, then shows the timer breakdown, court cue coverage, shot cue counts, optional pace reflection, and follow-up suggestion.
+- Train again restores the session plan in setup for review. A pace suggestion leaves the plan unchanged. History opens the same debrief, with expandable saved settings.

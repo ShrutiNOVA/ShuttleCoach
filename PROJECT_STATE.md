@@ -18,3 +18,5 @@
 - Practice now starts at player movement and takes five setup steps. A perspective-projected court with touch targets, motion and optional haptics is shared by both selection steps. New records omit the old difficulty label and historical records keep it.
 
 - Live practice now shares the 3D court projection and shows illustrative, clock-synced footwork, shot flight and return-to-base guides.
+
+- Practice Debrief is implemented on `feat/practice-debrief`. New local records include phase times and issued cues. History can reopen the report, edit optional pace feedback and replay the saved plan.
