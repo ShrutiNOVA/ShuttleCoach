@@ -24,9 +24,7 @@ export function cue({ text, tone, voice, haptic }: {
       if (request === speechRequest) Speech.speak(text, { rate: 1.08 });
     }).catch(() => undefined);
   }
-  if (haptic && Platform.OS !== 'web') {
-    void Haptics.selectionAsync().catch(() => undefined);
-  }
+  if (haptic) selectionHaptic();
   if (!context || !tone || context.state !== 'running') return;
   const oscillator = context.createOscillator();
   const volume = context.createGain();
@@ -38,6 +36,10 @@ export function cue({ text, tone, voice, haptic }: {
   volume.connect(context.destination);
   oscillator.start(start);
   oscillator.stop(start + 0.16);
+}
+
+export function selectionHaptic() {
+  if (Platform.OS !== 'web') void Haptics.selectionAsync().catch(() => undefined);
 }
 
 export function stopSpeech() {

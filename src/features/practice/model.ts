@@ -1,10 +1,4 @@
-export const levels = [
-  { id: 'L0', name: 'Easy', detail: 'One side-to-side pattern', zones: [1, 2] },
-  { id: 'L1', name: 'Medium', detail: 'Front and back corners', zones: [1, 2, 5, 6] },
-  { id: 'L2', name: 'Hard', detail: 'All six movement zones', zones: [1, 2, 3, 4, 5, 6] },
-] as const;
-
-export type Difficulty = (typeof levels)[number]['id'];
+const legacyLevels = { L0: 'Easy', L1: 'Medium', L2: 'Hard' } as const;
 
 export const destinations = [
   { id: 1, label: 'Front left' }, { id: 2, label: 'Front right' },
@@ -29,7 +23,7 @@ export const shots = [
 export type Shot = (typeof shots)[number]['id'];
 
 export type PracticePlan = {
-  level: Difficulty;
+  level?: keyof typeof legacyLevels;
   players: number[];
   opponents: number[];
   shots: Shot[];
@@ -40,7 +34,7 @@ export type PracticePlan = {
 };
 
 export const initialPlan: PracticePlan = {
-  level: 'L1', players: [1, 2, 5, 6], opponents: [1, 2],
+  players: [1, 2, 5, 6], opponents: [1, 2],
   shots: ['Clear', 'Drop Shot', 'Smash'], reps: 12, active: 8, rest: 4, ready: 5,
 };
 
@@ -54,8 +48,9 @@ export type SessionRecord = {
   status: 'complete' | 'stopped';
 };
 
-export function levelInfo(level: Difficulty) {
-  return levels.find((option) => option.id === level) ?? levels[1];
+export function practiceName(plan: PracticePlan) {
+  const level = plan.level && legacyLevels[plan.level];
+  return level ? `${level} shadow practice` : 'Shadow practice';
 }
 
 export function availableShots(players: number[]) {

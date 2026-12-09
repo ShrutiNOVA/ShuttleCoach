@@ -6,7 +6,7 @@ import { advance, clockReducer, toRecord } from '@/features/practice/clock';
 import { useJournal } from '@/features/practice/JournalContext';
 import { Live, Summary } from '@/features/practice/Live';
 import { initialPlan, makeCues, movementName, targetName, type SessionRecord } from '@/features/practice/model';
-import { Setup } from '@/features/practice/Setup';
+import { Setup, setupStepCount } from '@/features/practice/Setup';
 
 export default function PracticeScreen() {
   const navigation = useNavigation();
@@ -129,7 +129,7 @@ export default function PracticeScreen() {
   }, [back]));
 
   const next = () => {
-    if (step < 6) {
+    if (step < setupStepCount) {
       setStep(step + 1);
       return;
     }

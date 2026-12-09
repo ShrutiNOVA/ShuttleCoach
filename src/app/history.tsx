@@ -3,7 +3,7 @@ import { Button, Copy, IconButton, Intro, Page, Panel } from '@/components/journ
 import { SessionCard } from '@/components/journal/SessionCard';
 import { colors } from '@/components/journal/tokens';
 import { useJournal } from '@/features/practice/JournalContext';
-import { clockText, levelInfo, movementName, targetName } from '@/features/practice/model';
+import { clockText, practiceName, movementName, targetName } from '@/features/practice/model';
 
 export default function HistoryScreen() {
   const { session } = useLocalSearchParams<{ session?: string }>();
@@ -15,7 +15,7 @@ export default function HistoryScreen() {
     return (
       <Page>
         <IconButton label="Back to history" icon="back" onPress={() => router.navigate('/history')} />
-        <Intro title={`${levelInfo(active.plan.level).name} shadow practice`} subtitle={date} />
+        <Intro title={practiceName(active.plan)} subtitle={date} />
         <Panel>
           <Copy variant="card" heading>{active.status === 'complete' ? 'Completed' : 'Stopped early'}</Copy>
           <Copy>{active.timedReps} of {active.plan.reps} app-timed repetitions · {clockText(active.seconds)}</Copy>

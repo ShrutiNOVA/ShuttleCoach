@@ -14,3 +14,5 @@
 - The dashboard hero now uses an original jump-smash image, verified in Chrome at 360 and 603 pixels.
 
 - Applied the brighter mint, court teal and lime palette throughout the shared theme. Opponent and recovery cues now use cyan and amber respectively.
+
+- Practice now starts at player movement and takes five setup steps. A perspective-projected court with touch targets, motion and optional haptics is shared by both selection steps. New records omit the old difficulty label and historical records keep it.

@@ -5,7 +5,7 @@ import { Icon } from '@/components/journal/Icon';
 import { Button, Copy, IconButton, Page, Panel } from '@/components/journal/Primitives';
 import { colors } from '@/components/journal/tokens';
 import { phaseSeconds, type LiveSession } from './clock';
-import { clockText, levelInfo, movementName, targetName, type SessionRecord } from './model';
+import { clockText, practiceName, movementName, targetName, type SessionRecord } from './model';
 import { useJournal } from './JournalContext';
 
 const circumference = 2 * Math.PI * 48;
@@ -100,7 +100,7 @@ export function Summary({ record, onHome, onHistory }: { record: SessionRecord; 
       <View style={styles.resultHero}>
         <View style={styles.resultIcon}><Icon name={complete ? 'check' : 'stop'} size={30} /></View>
         <Copy variant="title" heading color={colors.canvas}>{complete ? 'Practice complete' : 'Practice stopped'}</Copy>
-        <Copy color={colors.liveMuted}>{levelInfo(record.plan.level).name} shadow practice</Copy>
+        <Copy color={colors.liveMuted}>{practiceName(record.plan)}</Copy>
       </View>
       <Panel>
         <View style={styles.resultRow}>

@@ -62,3 +62,11 @@ Replaced the lunge photo with an original generated image of a male badminton pl
 ## Brighter palette follow-up
 
 Shared tokens now provide a mint dashboard, brighter green court, lime actions, cyan opponent targets, amber recovery and an apricot streak panel. Reviewed the dashboard, movement picker, opponent targets and live timer at 360 pixels in Chrome. Axe checks passed on Home, Movement and the live screen. Ink on mint is 13.23:1, ink on lime is 11.22:1 and timer text on deep teal is 12.80:1. [Before](design-audit/redesign/home-jump-smash.png) · [Dashboard after](design-audit/redesign/home-bright-palette.png) · [Live practice after](design-audit/redesign/active-bright-palette.png)
+
+## Five-step setup and 3D court follow-up
+
+Start practice now opens at player movement. Both selection steps use projected 3D court geometry with an elevated net, visible platform edge, highlighted floor zones and press feedback. The two sides have independent state. Saved practice records retain their difficulty labels when present.
+
+[Previous player picker](design-audit/redesign/movement.png) · [3D player court](design-audit/redesign/player-court-3d.png) · [3D opponent court](design-audit/redesign/opponent-court-3d.png)
+
+The full browser practice flow passed at four mobile sizes. Targeted checks covered touch hit areas in regular and coach views, selection springs, reduced motion, per-side bulk selection, back navigation, and Drive eligibility. The opponent step passed the browser axe scan. TypeScript, scoped ESLint, ten tests and the Android bundle export passed. Native haptic feedback still needs a device check.
