@@ -1,12 +1,12 @@
 import { Modal, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Court } from '@/components/journal/Court';
 import { Icon } from '@/components/journal/Icon';
 import { Button, Copy, IconButton, Page, Panel } from '@/components/journal/Primitives';
 import { colors } from '@/components/journal/tokens';
 import { phaseSeconds, type LiveSession } from './clock';
 import { clockText, practiceName, movementName, targetName, type SessionRecord } from './model';
 import { useJournal } from './JournalContext';
+import { LiveCourt } from './LiveCourt';
 
 const circumference = 2 * Math.PI * 48;
 
@@ -37,10 +37,11 @@ type LiveProps = {
   onStopRequest: () => void;
   onStop: () => void;
   confirmation: boolean;
+  reduced: boolean;
   onDismiss: () => void;
 };
 
-export function Live({ session, muted, onMute, onPause, onStopRequest, onStop, confirmation, onDismiss }: LiveProps) {
+export function Live({ session, muted, onMute, onPause, onStopRequest, onStop, confirmation, onDismiss, reduced }: LiveProps) {
   const { preferences } = useJournal();
   const ready = session.phase === 'ready';
   const recovery = session.phase === 'recovery';
@@ -48,7 +49,6 @@ export function Live({ session, muted, onMute, onPause, onStopRequest, onStop, c
   const phase = session.paused ? 'Paused' : ready ? 'Get ready' : recovery ? 'Recovery' : 'Move';
   const title = ready ? 'Take your stance' : recovery ? 'Return to base' : movementName(instruction.player);
   const accent = recovery ? colors.recovery : colors.accent;
-  const player = recovery || ready ? 0 : instruction.player;
 
   return (
     <>
@@ -72,8 +72,10 @@ export function Live({ session, muted, onMute, onPause, onStopRequest, onStop, c
           </Copy>
         </View>
         <Readout session={session} color={accent} />
-        <Court compact player={player} opponent={ready || recovery ? undefined : instruction.opponent}
-          coach={preferences.perspective === 'coach'} contrast={preferences.highContrast} />
+        <LiveCourt key={`${session.id}-${session.rep}-${session.phase}`} cue={instruction}
+          phase={ready ? 'ready' : recovery ? 'recovery' : 'active'} deadline={session.deadline} durationMs={phaseSeconds(session) * 1000}
+          pausedRemainingMs={session.paused ? session.remainingMs : undefined}
+          coach={preferences.perspective === 'coach'} contrast={preferences.highContrast} reduced={reduced} />
         {ready && <Copy color={colors.liveMuted} style={styles.center}>First cue · {movementName(instruction.player)} · {instruction.shot}</Copy>}
         {!ready && !recovery && (
           <Copy color={colors.liveMuted} style={styles.center}>Target T{instruction.opponent} · {targetName(instruction.opponent)}</Copy>

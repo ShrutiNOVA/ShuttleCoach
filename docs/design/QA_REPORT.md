@@ -70,3 +70,9 @@ Start practice now opens at player movement. Both selection steps use projected 
 [Previous player picker](design-audit/redesign/movement.png) · [3D player court](design-audit/redesign/player-court-3d.png) · [3D opponent court](design-audit/redesign/opponent-court-3d.png)
 
 The full browser practice flow passed at four mobile sizes. Targeted checks covered touch hit areas in regular and coach views, selection springs, reduced motion, per-side bulk selection, back navigation, and Drive eligibility. The opponent step passed the browser axe scan. TypeScript, scoped ESLint, ten tests and the Android bundle export passed. Native haptic feedback still needs a device check.
+
+## Live 3D practice follow-up
+
+The live screen uses the same projected court as the pickers. Lime shows the footwork cue, cyan traces the called shot to the opponent target, and amber shows return to base. The animated cue is illustrative and does not change the clock, sequence or measured repetitions.
+
+Chrome verified distinct Clear, Drop Shot, Smash, Net Shot and Drive paths, animated shuttle movement and pause, recovery, coach perspective, and the static reduced-motion fallback. The paused 360-pixel live screen passed axe and kept the primary controls in view. The Android bundle export passed. [Previous live court](design-audit/redesign/active-bright-palette.png) · [3D drop shot](design-audit/redesign/live-court-3d.png) · [3D recovery](design-audit/redesign/recovery-court-3d.png)

@@ -153,7 +153,8 @@ export default function PracticeScreen() {
 
   if (session) {
     return <Live session={session} muted={muted} onMute={toggleAudio} onPause={paused ? resume : pause}
-      onStopRequest={requestStop} onStop={stop} confirmation={confirmStop} onDismiss={closeConfirmation} />;
+      onStopRequest={requestStop} onStop={stop} confirmation={confirmStop} onDismiss={closeConfirmation}
+      reduced={systemReduced || preferences.reduceMotion} />;
   }
   return <Setup step={step} plan={plan} onChange={(patch) => setPlan((current) => ({ ...current, ...patch }))}
     onBack={back}

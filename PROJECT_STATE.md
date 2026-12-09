@@ -16,3 +16,5 @@
 - Applied the brighter mint, court teal and lime palette throughout the shared theme. Opponent and recovery cues now use cyan and amber respectively.
 
 - Practice now starts at player movement and takes five setup steps. A perspective-projected court with touch targets, motion and optional haptics is shared by both selection steps. New records omit the old difficulty label and historical records keep it.
+
+- Live practice now shares the 3D court projection and shows illustrative, clock-synced footwork, shot flight and return-to-base guides.
