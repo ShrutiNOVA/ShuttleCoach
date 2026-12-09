@@ -1,9 +1,10 @@
-import type { DrillCue, PracticePlan, SessionRecord } from './model';
+import type { DrillCue, IssuedCue, PhaseTiming, PracticePlan, SessionRecord } from './model';
 
 type Phase = 'ready' | 'active' | 'recovery' | 'complete';
 export type LiveSession = {
   plan: PracticePlan;
   cues: DrillCue[];
+  issuedCues: IssuedCue[];
   id: string;
   date: string;
   phase: Phase;
@@ -15,6 +16,7 @@ export type LiveSession = {
 
 export type ClockAction =
   | { type: 'start'; plan: PracticePlan; cues: DrillCue[]; now: number; date: string; id: string }
+  | { type: 'issueCue'; id: string; rep: number }
   | { type: 'tick' | 'pause' | 'resume'; now: number }
   | { type: 'reset' };
 
@@ -52,11 +54,17 @@ export function clockReducer(session: LiveSession | null, action: ClockAction): 
   if (action.type === 'start') {
     const remainingMs = action.plan.ready * 1000;
     return {
-      plan: action.plan, cues: action.cues, date: action.date, id: action.id,
+      plan: action.plan, cues: action.cues, issuedCues: [], date: action.date, id: action.id,
       phase: 'ready', rep: 1, remainingMs, deadline: action.now + remainingMs, paused: false,
     };
   }
   if (!session || session.phase === 'complete') return session;
+  if (action.type === 'issueCue') {
+    if (session.phase !== 'active' || session.paused || session.id !== action.id || session.rep !== action.rep ||
+      session.issuedCues.some(({ rep }) => rep === action.rep)) return session;
+    const cue = session.cues[action.rep - 1];
+    return cue ? { ...session, issuedCues: [...session.issuedCues, { ...cue, rep: action.rep }] } : session;
+  }
   if (action.type === 'resume') {
     return session.paused ? { ...session, paused: false, deadline: action.now + session.remainingMs } : session;
   }
@@ -70,9 +78,13 @@ export function toRecord(session: LiveSession): SessionRecord {
   const { plan, phase, rep, id, date, remainingMs } = session;
   const complete = phase === 'complete';
   const timedReps = complete || phase === 'recovery' ? rep : phase === 'active' ? rep - 1 : 0;
-  const fullPriorReps = rep - 1;
-  const priorTime = phase === 'ready' ? 0 : plan.ready + fullPriorReps * (plan.active + plan.rest);
-  const phaseTime = phaseSeconds(session) - remainingMs / 1000;
-  const seconds = Math.floor(priorTime + phaseTime + (phase === 'recovery' || complete ? plan.active : 0));
-  return { id, date, plan, timedReps, seconds, status: complete ? 'complete' : 'stopped' };
+  const phaseElapsed = Math.floor(Math.max(0, phaseSeconds(session) * 1000 - remainingMs) / 1000);
+  const timing: PhaseTiming = {
+    ready: phase === 'ready' ? phaseElapsed : plan.ready,
+    active: timedReps * plan.active + (phase === 'active' ? phaseElapsed : 0),
+    recovery: (rep - 1) * plan.rest + (phase === 'recovery' ? phaseElapsed : 0),
+  };
+  const seconds = timing.ready + timing.active + timing.recovery;
+  return { id, date, plan, timedReps, seconds, timing, issuedCues: session.issuedCues,
+    status: complete ? 'complete' : 'stopped' };
 }

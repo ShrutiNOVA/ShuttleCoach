@@ -39,6 +39,10 @@ export const initialPlan: PracticePlan = {
 };
 
 export type DrillCue = { player: number; opponent: number; shot: Shot };
+export type IssuedCue = DrillCue & { rep: number };
+export type PhaseTiming = { ready: number; active: number; recovery: number };
+export type PaceFeedback = 'easy' | 'right' | 'fast';
+
 export type SessionRecord = {
   id: string;
   date: string;
@@ -46,6 +50,9 @@ export type SessionRecord = {
   timedReps: number;
   seconds: number;
   status: 'complete' | 'stopped';
+  timing?: PhaseTiming;
+  issuedCues?: IssuedCue[];
+  pace?: PaceFeedback;
 };
 
 export function practiceName(plan: PracticePlan) {

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { SessionRecord } from './model';
+import type { PaceFeedback, SessionRecord } from './model';
 
 const key = 'shuttlecoach:journal:v1';
 
@@ -19,6 +19,7 @@ type JournalContextValue = Journal & {
   storageError: boolean;
   setPreference: <K extends keyof Preferences>(key: K, value: Preferences[K]) => void;
   saveRecord: (record: SessionRecord) => void;
+  setPace: (id: string, pace: PaceFeedback | undefined) => void;
 };
 
 const JournalContext = createContext<JournalContextValue | null>(null);
@@ -68,8 +69,15 @@ export function JournalProvider({ children }: { children: ReactNode }) {
       ? current : { ...current, records: [record, ...current.records] });
   }, []);
 
-  const value = useMemo(() => ({ ...journal, loaded, storageError, setPreference, saveRecord }),
-    [journal, loaded, storageError, setPreference, saveRecord]);
+  const setPace = useCallback((id: string, pace: PaceFeedback | undefined) => {
+    setJournal((current) => ({
+      ...current,
+      records: current.records.map((record) => record.id === id ? { ...record, pace } : record),
+    }));
+  }, []);
+
+  const value = useMemo(() => ({ ...journal, loaded, storageError, setPreference, saveRecord, setPace }),
+    [journal, loaded, storageError, setPreference, saveRecord, setPace]);
 
   return <JournalContext.Provider value={value}>{children}</JournalContext.Provider>;
 }
