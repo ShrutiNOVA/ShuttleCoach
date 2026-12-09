@@ -1,5 +1,7 @@
 package com.badminton.backend.config;
 
+import com.badminton.backend.dto.response.ApiErrorResponse;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -7,6 +9,8 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -73,7 +77,19 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+        AuthenticationEntryPoint authenticationEntryPoint = (request, response, exception) -> {
+            response.setStatus(401);
+            response.setContentType("application/json");
+            objectMapper.writeValue(response.getOutputStream(),
+                    new ApiErrorResponse("UNAUTHORIZED", "Authentication is required", java.util.Map.of()));
+        };
+        AccessDeniedHandler accessDeniedHandler = (request, response, exception) -> {
+            response.setStatus(403);
+            response.setContentType("application/json");
+            objectMapper.writeValue(response.getOutputStream(),
+                    new ApiErrorResponse("FORBIDDEN", "The operation is not permitted", java.util.Map.of()));
+        };
         http
                 // This API uses bearer tokens and does not authenticate with browser cookies.
                 .csrf(AbstractHttpConfigurer::disable)
@@ -82,7 +98,13 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()));
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
+                .oauth2ResourceServer(resourceServer -> resourceServer
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
+                        .jwt(Customizer.withDefaults()));
         return http.build();
     }
 }

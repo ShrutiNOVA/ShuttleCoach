@@ -1,0 +1,953 @@
+{
+  "info": {
+    "_postman_id": "a8439506-cbd4-4ad2-8db7-1e4e77b6fc21",
+    "name": "ShuttleCoach API",
+    "description": "Authenticated ShuttleCoach REST API verification. See README for prerequisites, data selection, and lifecycle ordering.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "A. Authentication checks",
+      "item": [
+        {
+          "name": "No bearer token → 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Standard API error shape', function () { pm.expect(body).to.have.property('code'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('details'); });",
+                  "pm.test('Expected error code', function () { pm.expect(body.code).to.eql('UNAUTHORIZED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid bearer token → 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "deliberately-invalid-token",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Standard API error shape', function () { pm.expect(body).to.have.property('code'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('details'); });",
+                  "pm.test('Expected error code', function () { pm.expect(body.code).to.eql('UNAUTHORIZED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Valid Supabase token → protected API access",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-config/court-positions",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Protected endpoint returned a JSON array', function () { pm.expect(body).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B. Profile",
+      "item": [
+        {
+          "name": "Get authenticated profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Profile response fields', function () { ['fullName','avatarUrl','createdAt','updatedAt'].forEach((key) => pm.expect(body).to.have.property(key)); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "C. Practice configuration",
+      "item": [
+        {
+          "name": "Get court positions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-config/court-positions",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Court position fields', function () { pm.expect(body).to.be.an('array'); if (body.length) ['id','positionCode','positionName','displayOrder'].forEach((key) => pm.expect(body[0]).to.have.property(key)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get active shot types",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-config/shot-types",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Shot type fields', function () { pm.expect(body).to.be.an('array'); if (body.length) ['id','shotName','description','active'].forEach((key) => pm.expect(body[0]).to.have.property(key)); });",
+                  "pm.environment.set('activeShotTypeIds', JSON.stringify(body.filter((item) => item.active === true).map((item) => item.id)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get position-shot rules and select a compatible configuration",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-config/position-shot-rules",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const rules = pm.response.json();",
+                  "pm.test('Position-shot rule fields', function () { pm.expect(rules).to.be.an('array'); if (rules.length) ['playerPositionId','opponentPositionId','shotTypeId'].forEach((key) => pm.expect(rules[0]).to.have.property(key)); });",
+                  "const activeShotIds = JSON.parse(pm.environment.get('activeShotTypeIds') || '[]').map(String);",
+                  "const rule = rules.find((item) => activeShotIds.includes(String(item.shotTypeId)));",
+                  "if (rule) { pm.environment.set('playerPositionId', String(rule.playerPositionId)); pm.environment.set('opponentPositionId', String(rule.opponentPositionId)); pm.environment.set('shotTypeId', String(rule.shotTypeId)); } else { console.warn('No rule matched an active shot type. Set playerPositionId, opponentPositionId, and shotTypeId manually from the returned catalogs/rules.'); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "D. Practice session lifecycle",
+      "item": [
+        {
+          "name": "Reject invalid session body without creating a session",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerPositionIds\": [],\n  \"opponentPositionIds\": [],\n  \"shotTypeIds\": [],\n  \"plannedRepetitions\": 0,\n  \"recoveryTimeSeconds\": -1,\n  \"repetitionDurationSeconds\": 0,\n  \"preparationTimeSeconds\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/practice-sessions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 for invalid session body', function () { pm.response.to.have.status(400); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Validation error uses standard API error shape', function () { pm.expect(body).to.have.property('code', 'VALIDATION_FAILED'); pm.expect(body).to.have.property('message'); pm.expect(body.details).to.be.an('object'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create practice session (one repetition; zero prep/recovery for immediate transitions)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerPositionIds\": [\n    {{playerPositionId}}\n  ],\n  \"opponentPositionIds\": [\n    {{opponentPositionId}}\n  ],\n  \"shotTypeIds\": [\n    {{shotTypeId}}\n  ],\n  \"plannedRepetitions\": 1,\n  \"recoveryTimeSeconds\": 0,\n  \"repetitionDurationSeconds\": 1,\n  \"preparationTimeSeconds\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Created session response fields', function () { ['id','status','plannedRepetitions','completedRepetitions','recoveryTimeSeconds','repetitionDurationSeconds','preparationTimeSeconds','playerPositionIds','opponentPositionIds','shotTypeIds','sequenceStepCount','createdAt'].forEach((key) => pm.expect(body).to.have.property(key)); });",
+                  "if (body.id) pm.environment.set('sessionId', body.id);",
+                  "pm.test('Session ID captured', function () { pm.expect(body.id).to.be.a('string').and.not.empty; });",
+                  "pm.test('Location header points to created resource', function () { pm.expect(pm.response.headers.get('Location') || '').to.include('/api/practice-sessions/' + body.id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get paginated practice history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions?page=0&size=20&sort=createdAt,desc",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Page response includes content and pagination metadata', function () { pm.expect(body).to.have.property('content').that.is.an('array'); pm.expect(body).to.have.property('totalElements'); pm.expect(body).to.have.property('totalPages'); pm.expect(body).to.have.property('number'); pm.expect(body).to.have.property('size'); });",
+                  "pm.test('Authenticated user history includes the session created by this run', function () { const id = pm.environment.get('sessionId'); pm.expect(id).to.be.a('string').and.not.empty; pm.expect(body.content.some((item) => String(item.id) === String(id))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get session details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Session detail fields', function () { ['id','status','plannedRepetitions','completedRepetitions','currentPhase','activeTimerType','sequenceSteps'].forEach((key) => pm.expect(body).to.have.property(key)); });",
+                  "pm.test('Detail belongs to the captured session ID', function () { pm.expect(String(body.id)).to.eql(String(pm.environment.get('sessionId'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get session progress",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}/progress",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Progress fields', function () { ['sessionId','status','plannedRepetitions','completedRepetitions','currentPhase','activeTimerType','sessionComplete'].forEach((key) => pm.expect(body).to.have.property(key)); });",
+                  "pm.test('Progress belongs to the captured session ID', function () { pm.expect(String(body.sessionId)).to.eql(String(pm.environment.get('sessionId'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}/start",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Session enters preparation', function () { pm.expect(body.status).to.eql('IN_PROGRESS'); pm.expect(body.currentPhase).to.eql('PREPARATION'); pm.expect(body.activeTimerType).to.eql('PREPARATION'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pause session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}/pause",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Session is paused', function () { pm.expect(body.status).to.eql('PAUSED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resume session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}/resume",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Session is running', function () { pm.expect(body.status).to.eql('IN_PROGRESS'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete preparation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}/preparation/complete",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Preparation advances to MOVE', function () { pm.expect(body.currentPhase).to.eql('MOVE'); pm.expect(body.activeTimerType).to.eql('REPETITION'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete move",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}/move/complete",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Move advances to SHOT', function () { pm.expect(body.currentPhase).to.eql('SHOT'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete shot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}/shot/complete",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Shot advances to RETURN_CENTRE', function () { pm.expect(body.currentPhase).to.eql('RETURN_CENTRE'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm return to centre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}/return-centre/confirm",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Return confirmation starts RECOVERY timer', function () { pm.expect(body.currentPhase).to.eql('RECOVERY'); pm.expect(body.activeTimerType).to.eql('RECOVERY'); pm.expect(body.activeTimerStartedAt).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start recovery (existing endpoint; normal flow already started its timer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}/recovery/start",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Standard API error shape', function () { pm.expect(body).to.have.property('code'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('details'); });",
+                  "pm.test('Expected error code', function () { pm.expect(body.code).to.eql('CONFLICT'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete recovery",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{sessionId}}/recovery/complete",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Final recovery completes the session', function () { pm.expect(body.status).to.eql('COMPLETED'); pm.expect(body.completedRepetitions).to.eql(body.plannedRepetitions); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "E. Early termination",
+      "item": [
+        {
+          "name": "Create a session for early termination",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerPositionIds\": [\n    {{playerPositionId}}\n  ],\n  \"opponentPositionIds\": [\n    {{opponentPositionId}}\n  ],\n  \"shotTypeIds\": [\n    {{shotTypeId}}\n  ],\n  \"plannedRepetitions\": 1,\n  \"recoveryTimeSeconds\": 0,\n  \"repetitionDurationSeconds\": 1,\n  \"preparationTimeSeconds\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Created session response fields', function () { ['id','status','plannedRepetitions','completedRepetitions','recoveryTimeSeconds','repetitionDurationSeconds','preparationTimeSeconds','playerPositionIds','opponentPositionIds','shotTypeIds','sequenceStepCount','createdAt'].forEach((key) => pm.expect(body).to.have.property(key)); });",
+                  "if (body.id) pm.environment.set('terminationSessionId', body.id);",
+                  "pm.test('Session ID captured', function () { pm.expect(body.id).to.be.a('string').and.not.empty; });",
+                  "pm.test('Location header points to created resource', function () { pm.expect(pm.response.headers.get('Location') || '').to.include('/api/practice-sessions/' + body.id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terminate created session with reason",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practice-sessions/{{terminationSessionId}}/terminate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Postman API verification\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Session is abandoned with reason', function () { pm.expect(body.status).to.eql('ABANDONED'); pm.expect(body.terminationReason).to.eql('Postman API verification'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
