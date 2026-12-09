@@ -58,3 +58,7 @@ Chrome verified the card at 360, 390 and 603 pixels with dated journal fixtures.
 ## Dashboard hero photo follow-up
 
 Replaced the lunge photo with an original generated image of a male badminton player leaping for a jump smash. Exported as a 1200 × 800 JPEG. Verified the crop, headline and primary action at 360 and 603 pixels in Chrome. [Previous dashboard](design-audit/redesign/home.png) · [Updated mobile dashboard](design-audit/redesign/home-jump-smash.png) · [Badminton action photography reference](https://www.wyseactivehub.com/gallery)
+
+## Brighter palette follow-up
+
+Shared tokens now provide a mint dashboard, brighter green court, lime actions, cyan opponent targets, amber recovery and an apricot streak panel. Reviewed the dashboard, movement picker, opponent targets and live timer at 360 pixels in Chrome. Axe checks passed on Home, Movement and the live screen. Ink on mint is 13.23:1, ink on lime is 11.22:1 and timer text on deep teal is 12.80:1. [Before](design-audit/redesign/home-jump-smash.png) · [Dashboard after](design-audit/redesign/home-bright-palette.png) · [Live practice after](design-audit/redesign/active-bright-palette.png)

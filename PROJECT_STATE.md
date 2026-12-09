@@ -12,3 +12,5 @@
 - Streak eligibility now uses saved practice days, including early stops. The weekly goal still counts completed sessions. Regression coverage includes consecutive December 7 and 8 records.
 
 - The dashboard hero now uses an original jump-smash image, verified in Chrome at 360 and 603 pixels.
+
+- Applied the brighter mint, court teal and lime palette throughout the shared theme. Opponent and recovery cues now use cyan and amber respectively.

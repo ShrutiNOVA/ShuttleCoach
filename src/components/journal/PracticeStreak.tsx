@@ -89,16 +89,16 @@ export function PracticeStreak({ week, streak, reduceMotion }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { paddingHorizontal: 12, paddingVertical: 13, gap: 9 },
+  card: { backgroundColor: colors.streakCard, borderColor: colors.streakLine, paddingHorizontal: 12, paddingVertical: 13, gap: 9 },
   row: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },
   week: { flex: 1, flexDirection: 'row', gap: 2 },
   day: { flex: 1, alignItems: 'center', gap: 4 },
   weekday: { fontSize: 11, lineHeight: 15, letterSpacing: 0, textAlign: 'center' },
-  marker: { width: '100%', maxWidth: 38, height: 31, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.canvas },
+  marker: { width: '100%', maxWidth: 38, height: 31, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.paper },
   lit: { backgroundColor: colors.streakSurface, borderColor: colors.streakLine },
   today: { borderColor: colors.focus },
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.quiet },
-  total: { minWidth: 58, maxWidth: '25%', paddingLeft: 8, borderLeftWidth: 1, borderColor: colors.line, justifyContent: 'center', alignItems: 'center' },
+  total: { minWidth: 58, maxWidth: '25%', paddingLeft: 8, borderLeftWidth: 1, borderColor: colors.streakLine, justifyContent: 'center', alignItems: 'center' },
   count: { fontSize: 28, lineHeight: 32, fontVariant: ['tabular-nums'], textAlign: 'center' },
   totalLabel: { fontSize: 11, lineHeight: 14, textAlign: 'center' },
 });

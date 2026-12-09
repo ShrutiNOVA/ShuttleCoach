@@ -47,7 +47,7 @@ export function Live({ session, muted, onMute, onPause, onStopRequest, onStop, c
   const instruction = session.cues[session.rep - 1];
   const phase = session.paused ? 'Paused' : ready ? 'Get ready' : recovery ? 'Recovery' : 'Move';
   const title = ready ? 'Take your stance' : recovery ? 'Return to base' : movementName(instruction.player);
-  const accent = recovery ? colors.target : colors.accent;
+  const accent = recovery ? colors.recovery : colors.accent;
   const player = recovery || ready ? 0 : instruction.player;
 
   return (
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   dial: { width: 176, height: 176, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   controls: { flexDirection: 'row', gap: 8 },
   flex: { flex: 1 },
-  scrim: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20, backgroundColor: 'rgba(12, 26, 20, 0.73)' },
+  scrim: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20, backgroundColor: colors.scrim },
   dialog: { backgroundColor: colors.paper, padding: 20, borderRadius: 18, gap: 10, width: '100%', maxWidth: 420 },
   resultHero: { backgroundColor: colors.live, borderRadius: 24, padding: 22, gap: 10, marginTop: 12 },
   resultIcon: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent, marginBottom: 8 },

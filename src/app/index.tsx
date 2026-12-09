@@ -31,7 +31,7 @@ export default function HomeScreen() {
       </View>
       <View style={styles.hero}>
         <Image accessibilityLabel="Badminton player leaping for an overhead smash on an indoor court" source={hero} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "60%", top: "50%" }} />
-        <LinearGradient colors={['rgba(10, 30, 21, .9)', 'rgba(10, 30, 21, .07)']} start={{ x: 0, y: 0 }} end={{ x: 0.86, y: 0.55 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={[colors.heroShade, colors.heroClear]} start={{ x: 0, y: 0 }} end={{ x: 0.86, y: 0.55 }} style={StyleSheet.absoluteFill} />
         <View style={styles.heroCopy}>
           <Copy variant="label" color={colors.accent}>BADMINTON FOOTWORK</Copy>
           <Copy variant="hero" heading color={colors.canvas}>Train your{'\n'}first step.</Copy>
@@ -75,7 +75,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   masthead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  brandMark: { backgroundColor: colors.spruce, alignItems: 'center', justifyContent: 'center', borderRadius: 11, width: 37, height: 37 },
+  brandMark: { backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', borderRadius: 11, width: 37, height: 37 },
   hero: { minHeight: 323, position: 'relative', overflow: 'hidden', padding: 16, borderRadius: 24, backgroundColor: colors.live, justifyContent: 'space-between', gap: 65 },
   heroCopy: { gap: 8, marginTop: 7, marginLeft: 3 },
   section: { gap: 8 },
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   goalRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
   goalTrack: { flexDirection: 'row', gap: 4 },
   goalSegment: { flex: 1, height: 5, backgroundColor: colors.line, borderRadius: 4 },
-  goalDone: { backgroundColor: colors.spruce },
+  goalDone: { backgroundColor: colors.brand },
   training: { flexDirection: 'row', alignItems: 'center', gap: 11, borderRadius: 14, backgroundColor: colors.selected, padding: 12 },
   trainingCopy: { flex: 1 },
   trainingIcon: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper },
