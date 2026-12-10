@@ -1,0 +1,14 @@
+# Screen specifications
+
+- Home leads with an editorial badminton image and Start practice. A practice streak card sits directly below it. It displays the device-local Monday–Sunday week, marks recorded practice days with a flame, and shows a consecutive-day total. The current day stays open until midnight. An expired streak returns to zero while each recorded practice day of the displayed week stays marked. A saved session counts toward the streak even if stopped early. The weekly goal continues to count completed sessions. Dates use the journal’s session start date, consistent with the weekly goal. The genuine empty or latest-session state follows. Training links and bottom navigation remain within reach.
+- Setup starts with player movement and has five stages, a persistent continue button, explicit current progress, safe back navigation, court-specific instructions and a separate title for every completed choice.
+- Movement and opponent target selection each show both halves on a perspective-projected 3D court with a raised net. All six markers on each side have 48 point controls. Check marks and selection counts accompany color, with lime for movement and cyan for targets. Each side retains its own selections and needs at least one zone. New sessions do not ask for difficulty. Existing session records retain their saved labels.
+- Timing uses a bounded repetition stepper, quick presets, and explicit active and recovery labels. Review shows the calculated time including countdown and excluding final recovery.
+- Countdown shows the first actionable cue and a cancel action. Live practice shows repetition, phase, countdown, movement, shot and opposing target. The live court shares the setup scene and shows separate body movement and illustrative shuttle paths, with an amber return path during recovery. The five shot types use distinct flight profiles and the cue animation follows pause and resume. Pause and stop remain named. Completion separates timed repetitions from session configuration.
+- Training Hub presents footwork lessons and their existing guidance with a route into setup. History lists actual local session records and handles empty or unavailable storage. Profile groups audio, goals, court display and accessibility settings.
+
+## Practice Debrief
+
+- Completed and stopped sessions use the same report. The hero and status text distinguish their outcomes. Historical difficulty labels appear when stored.
+- The report leads with timed reps and session duration, then shows the timer breakdown, court cue coverage, shot cue counts, optional pace reflection, and follow-up suggestion.
+- Train again restores the session plan in setup for review. A pace suggestion leaves the plan unchanged. History opens the same debrief, with expandable saved settings.

@@ -1,27 +1,26 @@
-import { useState } from 'react';
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+import { Navigation } from '@/components/journal/Navigation';
+import { colors } from '@/components/journal/tokens';
+import { JournalProvider } from '@/features/practice/JournalContext';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-import { WelcomeScreen } from '@/screens/WelcomeScreen';
-
-SplashScreen.preventAutoHideAsync();
+const theme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: colors.canvas, card: colors.paper, text: colors.ink, primary: colors.spruce, border: colors.line },
+};
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  // Welcome screen is shown as the first screen on app launch
-  const [showWelcome, setShowWelcome] = useState(true);
-
+  const path = usePathname();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      {showWelcome ? (
-        <WelcomeScreen onGetStarted={() => setShowWelcome(false)} />
-      ) : (
-        <AppTabs />
-      )}
+    <ThemeProvider value={theme}>
+      <JournalProvider>
+        <View style={styles.container}>
+          <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
+          <Navigation path={path} />
+        </View>
+      </JournalProvider>
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({ container: { flex: 1, backgroundColor: colors.canvas } });
