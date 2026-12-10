@@ -74,9 +74,9 @@ function KeyMetrics({ record }: { record: SessionRecord }) {
 
 type ChartKey = 'time' | 'shots';
 
-export function Debrief({ record, onTrain, onHome, onHistory, backToHistory }: {
+export function Debrief({ record, onTrain, onHome, onHistory, backToHistory, onLesson }: {
   record: SessionRecord; onTrain: () => void; onHome: () => void;
-  onHistory?: () => void; backToHistory?: () => void;
+  onHistory?: () => void; backToHistory?: () => void; onLesson?: () => void;
 }) {
   const savedDate = sessionDate(record);
   const { preferences, records, setPace } = useJournal();
@@ -120,7 +120,7 @@ export function Debrief({ record, onTrain, onHome, onHistory, backToHistory }: {
   }
 
   return (
-    <Page footer={<Button label="Train again" icon="arrow" onPress={onTrain} />}
+    <Page footer={<Button label={onLesson ? "Return to lesson" : "Train again"} icon="arrow" onPress={onLesson ?? onTrain} />}
       scrollProps={{ onLayout: measureViewport, onScroll: scroll, scrollEventThrottle: 32 }}>
       {backToHistory && (
         <View style={styles.historyHeader}>
@@ -176,6 +176,7 @@ export function Debrief({ record, onTrain, onHome, onHistory, backToHistory }: {
             )}
           </Panel>
         )}
+        {onLesson && <Button label="Train again" secondary onPress={onTrain} />}
         {onHistory && <Button label="View session history" secondary icon="chevron" onPress={onHistory} />}
         <Button label="Back to home" secondary onPress={onHome} />
       </View>

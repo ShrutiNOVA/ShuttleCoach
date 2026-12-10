@@ -53,6 +53,7 @@ export type SessionRecord = {
   timing?: PhaseTiming;
   issuedCues?: IssuedCue[];
   pace?: PaceFeedback;
+  learning?: { lessonId: string; version: number };
 };
 
 export function practiceName(plan: PracticePlan) {
