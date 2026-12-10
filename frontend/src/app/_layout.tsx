@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Navigation } from '@/components/journal/Navigation';
 import { colors } from '@/components/journal/tokens';
 import { LearningProvider } from '@/features/learning/LearningContext';
+import { PassportProvider } from '@/features/profile/usePassport';
 import { JournalProvider } from '@/features/practice/JournalContext';
 
 const theme = {
@@ -16,10 +17,12 @@ export default function RootLayout() {
     <ThemeProvider value={theme}>
       <JournalProvider>
         <LearningProvider>
-          <View style={styles.container}>
-            <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
-            <Navigation path={path === '/footwork-guides' ? '/training-hub' : path} />
-          </View>
+          <PassportProvider>
+            <View style={styles.container}>
+              <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
+              <Navigation path={path === '/footwork-guides' ? '/training-hub' : path} />
+            </View>
+          </PassportProvider>
         </LearningProvider>
       </JournalProvider>
     </ThemeProvider>

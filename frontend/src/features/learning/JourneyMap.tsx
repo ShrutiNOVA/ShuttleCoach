@@ -13,16 +13,9 @@ import { colors, layout } from '@/components/journal/tokens';
 import { lessonById, lessons, worlds, type LearningWorld, type Lesson, type LessonType } from './curriculum';
 import { useLearning } from './LearningContext';
 import { completedWorld, currentLesson, lessonStatus, missingPrerequisite, type LessonStatus, type Progress } from './progression';
+import { worldArt } from './worldArt';
 import { useJourneyMotion } from './useJourneyMotion';
 
-const art: Record<string, number> = {
-  'first-step': require('@/assets/learning/first-step.jpg'),
-  footing: require('@/assets/learning/footing.jpg'),
-  shots: require('@/assets/learning/shots.jpg'),
-  court: require('@/assets/learning/court.jpg'),
-  intelligence: require('@/assets/learning/intelligence.jpg'),
-  arena: require('@/assets/learning/arena.jpg'),
-};
 const types: Record<LessonType, string> = {
   Learn: 'M12 5v15M3 4q5-1 9 2 4-3 9-2v14q-5-1-9 2-4-3-9-2z',
   Demonstration: 'M4 5h16v14H4zM10 9l5 3-5 3z',
@@ -127,7 +120,7 @@ const WorldSection = memo(function WorldSection({ world, index, progress, nextId
     <View onLayout={(event) => registerWorld(world.id, event.nativeEvent.layout.y)} style={styles.world}>
       <View style={[styles.landmark, { backgroundColor: districtTints[index] }]}>
         <View style={styles.landmarkArt} aria-hidden>
-          <Image source={art[world.id]} style={StyleSheet.absoluteFill} contentFit="contain"
+          <Image source={worldArt[world.id]} style={StyleSheet.absoluteFill} contentFit="contain"
             priority={index === 0 ? 'high' : 'low'} transition={0} recyclingKey={world.id} />
         </View>
         <View style={styles.worldCopy}>
