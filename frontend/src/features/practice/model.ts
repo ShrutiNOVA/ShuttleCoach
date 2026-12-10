@@ -1,4 +1,4 @@
-const legacyLevels = { L0: 'Easy', L1: 'Medium', L2: 'Hard' } as const;
+export const legacyLevels = { L0: 'Easy', L1: 'Medium', L2: 'Hard' } as const;
 
 export const destinations = [
   { id: 1, label: 'Front left' }, { id: 2, label: 'Front right' },
