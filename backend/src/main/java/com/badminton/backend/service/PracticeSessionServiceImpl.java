@@ -2,7 +2,13 @@ package com.badminton.backend.service;
 
 import com.badminton.backend.dto.request.CreatePracticeSessionRequest;
 import com.badminton.backend.dto.response.PracticeSessionCreatedResponse;
+import com.badminton.backend.dto.response.PracticeSessionDetailResponse;
+import com.badminton.backend.dto.response.PracticeSessionHistoryItemResponse;
+import com.badminton.backend.dto.response.PracticeSessionProgressResponse;
+import com.badminton.backend.dto.response.SessionSequenceStepResponse;
 import com.badminton.backend.entity.CourtPosition;
+import com.badminton.backend.entity.ActiveTimerType;
+import com.badminton.backend.entity.PracticePhase;
 import com.badminton.backend.entity.PracticeSession;
 import com.badminton.backend.entity.PositionPairShotRule;
 import com.badminton.backend.entity.Profile;
@@ -18,6 +24,10 @@ import com.badminton.backend.repository.SessionPositionSelectionRepository;
 import com.badminton.backend.repository.SessionSequenceStepRepository;
 import com.badminton.backend.repository.SessionShotSelectionRepository;
 import com.badminton.backend.repository.ShotTypeRepository;
+import com.badminton.backend.security.CurrentProfileProvider;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +39,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -42,7 +51,7 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
     private final SessionShotSelectionRepository sessionShotSelectionRepository;
     private final SessionSequenceStepRepository sessionSequenceStepRepository;
     private final PositionPairShotRuleService positionPairShotRuleService;
-    private final ProfileService profileService;
+    private final CurrentProfileProvider currentProfileProvider;
 
     public PracticeSessionServiceImpl(
             PracticeSessionRepository practiceSessionRepository,
@@ -52,7 +61,7 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
             SessionShotSelectionRepository sessionShotSelectionRepository,
             SessionSequenceStepRepository sessionSequenceStepRepository,
             PositionPairShotRuleService positionPairShotRuleService,
-            ProfileService profileService
+            CurrentProfileProvider currentProfileProvider
     ) {
         this.practiceSessionRepository = practiceSessionRepository;
         this.courtPositionRepository = courtPositionRepository;
@@ -61,12 +70,110 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
         this.sessionShotSelectionRepository = sessionShotSelectionRepository;
         this.sessionSequenceStepRepository = sessionSequenceStepRepository;
         this.positionPairShotRuleService = positionPairShotRuleService;
-        this.profileService = profileService;
+        this.currentProfileProvider = currentProfileProvider;
     }
 
     @Override
-    public Optional<PracticeSession> getPracticeSessionById(UUID id) {
-        return practiceSessionRepository.findById(id);
+    @Transactional(readOnly = true)
+    public PracticeSessionDetailResponse getSessionDetails(UUID userId, UUID sessionId) {
+        PracticeSession practiceSession = findOwnedSession(userId, sessionId);
+        return toDetailResponse(practiceSession);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PracticeSessionHistoryItemResponse> getSessionHistory(UUID userId, Pageable pageable) {
+        UUID ownerId = requireAuthenticatedOwner(userId);
+        if (pageable == null) {
+            throw new IllegalArgumentException("pageable must not be null");
+        }
+
+        return practiceSessionRepository.findByUserIdOrderByCreatedAtDesc(ownerId, pageable)
+                .map(this::toHistoryItemResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PracticeSessionProgressResponse getSessionProgress(UUID userId, UUID sessionId) {
+        PracticeSession practiceSession = findOwnedSession(userId, sessionId);
+        List<SessionSequenceStep> sequenceSteps = sessionSequenceStepRepository
+                .findBySessionIdOrderBySequenceNumberAsc(sessionId);
+
+        return toProgressResponse(practiceSession, sequenceSteps);
+    }
+
+    @Override
+    @Transactional
+    public PracticeSessionProgressResponse completeCurrentRepetition(UUID userId, UUID sessionId) {
+        throw new IllegalStateException("Use explicit MOVE, SHOT, return-centre, and recovery operations");
+    }
+
+    private PracticeSessionProgressResponse toProgressResponse(
+            PracticeSession practiceSession,
+            List<SessionSequenceStep> sequenceSteps
+    ) {
+
+        List<SessionSequenceStep> incompleteSteps = sequenceSteps.stream()
+                .filter(step -> !Boolean.TRUE.equals(step.getCompleted()))
+                .toList();
+
+        SessionSequenceStep currentStep = incompleteSteps.isEmpty() ? null : incompleteSteps.getFirst();
+        SessionSequenceStep nextStep = incompleteSteps.size() < 2 ? null : incompleteSteps.get(1);
+        boolean sessionComplete = false;
+
+        if (incompleteSteps.isEmpty()) {
+            boolean sequenceMatchesPlan = practiceSession.getPlannedRepetitions() != null
+                    && sequenceSteps.size() == practiceSession.getPlannedRepetitions();
+            boolean repetitionsMatchPlan = practiceSession.getPlannedRepetitions() != null
+                    && practiceSession.getCompletedRepetitions() != null
+                    && practiceSession.getCompletedRepetitions().equals(practiceSession.getPlannedRepetitions());
+
+            boolean finalRecoveryPending = "IN_PROGRESS".equals(practiceSession.getStatus())
+                    && sequenceMatchesPlan
+                    && repetitionsMatchPlan;
+            if (!sequenceMatchesPlan || !repetitionsMatchPlan
+                    || (!"COMPLETED".equals(practiceSession.getStatus()) && !finalRecoveryPending)) {
+                throw new IllegalStateException(
+                        "Practice session progress is inconsistent: no incomplete sequence steps exist, "
+                                + "but session status, sequence count, or repetition count is not complete"
+                );
+            }
+            sessionComplete = "COMPLETED".equals(practiceSession.getStatus());
+        } else if ("COMPLETED".equals(practiceSession.getStatus())) {
+            throw new IllegalStateException(
+                    "Practice session progress is inconsistent: completed session has incomplete sequence steps"
+            );
+        }
+
+        PracticeSessionProgressResponse response = new PracticeSessionProgressResponse();
+        response.setSessionId(practiceSession.getId());
+        response.setStatus(practiceSession.getStatus());
+        response.setPlannedRepetitions(practiceSession.getPlannedRepetitions());
+        response.setCompletedRepetitions(practiceSession.getCompletedRepetitions());
+        response.setCurrentStep(currentStep == null ? null : toSequenceStepResponse(currentStep));
+        response.setNextStep(nextStep == null ? null : toSequenceStepResponse(nextStep));
+        response.setRecoveryTimeSeconds(practiceSession.getRecoveryTimeSeconds());
+        response.setSessionComplete(sessionComplete);
+        response.setCurrentPhase(practiceSession.getCurrentPhase() == null ? null : practiceSession.getCurrentPhase().name());
+        response.setActiveTimerType(practiceSession.getActiveTimerType() == null ? null : practiceSession.getActiveTimerType().name());
+        response.setActiveTimerRemainingMs(remainingMs(practiceSession));
+        response.setActiveTimerStartedAt(practiceSession.getActiveTimerStartedAt());
+        response.setActiveSequenceStepId(practiceSession.getActiveSequenceStepId());
+        return response;
+    }
+
+    private PracticeSessionHistoryItemResponse toHistoryItemResponse(PracticeSession practiceSession) {
+        PracticeSessionHistoryItemResponse response = new PracticeSessionHistoryItemResponse();
+        response.setId(practiceSession.getId());
+        response.setStatus(practiceSession.getStatus());
+        response.setPlannedRepetitions(practiceSession.getPlannedRepetitions());
+        response.setCompletedRepetitions(practiceSession.getCompletedRepetitions());
+        response.setRecoveryTimeSeconds(practiceSession.getRecoveryTimeSeconds());
+        response.setActualDurationSeconds(practiceSession.getActualDurationSeconds());
+        response.setCreatedAt(practiceSession.getCreatedAt());
+        response.setStartedAt(practiceSession.getStartedAt());
+        response.setCompletedAt(practiceSession.getCompletedAt());
+        return response;
     }
 
     @Override
@@ -75,9 +182,8 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
             UUID userId,
             CreatePracticeSessionRequest request
     ) {
-        if (userId == null) {
-            throw new IllegalArgumentException("userId must not be null");
-        }
+        Profile profile = currentProfileProvider.getCurrentProfile();
+        requireRequestedOwner(userId, profile.getId());
         if (request == null) {
             throw new IllegalArgumentException("request must not be null");
         }
@@ -116,10 +222,10 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
         requireAllIdsExist(opponentPositionIds, courtPositionsById.keySet(), "opponent position");
 
         Map<Short, ShotType> shotTypesById = new LinkedHashMap<>();
-        for (ShotType shotType : shotTypeRepository.findAllById(shotTypeIds)) {
+        for (ShotType shotType : shotTypeRepository.findByIdInAndActiveTrue(shotTypeIds)) {
             shotTypesById.put(shotType.getId(), shotType);
         }
-        requireAllIdsExist(shotTypeIds, shotTypesById.keySet(), "shot type");
+        requireAllIdsExist(shotTypeIds, shotTypesById.keySet(), "active shot type");
 
         Set<Short> selectedPlayerPositionIds = new LinkedHashSet<>(playerPositionIds);
         Set<Short> selectedOpponentPositionIds = new LinkedHashSet<>(opponentPositionIds);
@@ -148,10 +254,6 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
             throw new IllegalArgumentException(
                     "No valid position-pair and shot-type combinations match the selected IDs");
         }
-
-        Profile profile = profileService.getProfileById(userId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Profile not found for userId: " + userId));
 
         Collections.shuffle(validCombinations);
 
@@ -273,8 +375,8 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
 
     @Override
     @Transactional
-    public PracticeSession startPracticeSession(UUID id) {
-        PracticeSession practiceSession = getLockedSession(id);
+    public PracticeSessionDetailResponse startPracticeSession(UUID userId, UUID sessionId) {
+        PracticeSession practiceSession = getLockedSession(userId, sessionId);
 
         if (!"CREATED".equals(practiceSession.getStatus())) {
             throw new IllegalStateException(
@@ -285,24 +387,144 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
 
         practiceSession.setStatus("IN_PROGRESS");
         practiceSession.setStartedAt(OffsetDateTime.now());
-        return practiceSessionRepository.save(practiceSession);
+        practiceSession.setCurrentPhase(PracticePhase.PREPARATION);
+        startTimer(practiceSession, ActiveTimerType.PREPARATION,
+                Math.multiplyExact(practiceSession.getPreparationTimeSeconds().longValue(), 1000L));
+        PracticeSession savedSession = practiceSessionRepository.save(practiceSession);
+        return toDetailResponse(savedSession);
+    }
+
+    @Override @Transactional
+    public PracticeSessionDetailResponse completeMove(UUID userId, UUID sessionId) {
+        PracticeSession s = getLockedSession(userId, sessionId);
+        requireStatus(s, "IN_PROGRESS");
+        requirePhase(s, PracticePhase.MOVE);
+        requireActiveTimer(s, ActiveTimerType.REPETITION);
+        currentStep(s);
+        s.setCurrentPhase(PracticePhase.SHOT);
+        return toDetailResponse(practiceSessionRepository.save(s));
+    }
+
+    @Override @Transactional
+    public PracticeSessionDetailResponse completePreparation(UUID userId, UUID sessionId) {
+        PracticeSession s = getLockedSession(userId, sessionId);
+        requireStatus(s, "IN_PROGRESS"); requirePhase(s, PracticePhase.PREPARATION);
+        requireActiveTimer(s, ActiveTimerType.PREPARATION); ensureTimerExpired(s);
+        SessionSequenceStep step = sessionSequenceStepRepository.findFirstBySessionIdAndCompletedFalseOrderBySequenceNumberAsc(s.getId()).orElseThrow();
+        s.setActiveSequenceStepId(step.getId()); s.setCurrentPhase(PracticePhase.MOVE);
+        startTimer(s, ActiveTimerType.REPETITION, Math.multiplyExact(s.getRepetitionDurationSeconds().longValue(), 1000L));
+        return toDetailResponse(practiceSessionRepository.save(s));
+    }
+
+    @Override @Transactional
+    public PracticeSessionDetailResponse completeShot(UUID userId, UUID sessionId) {
+        PracticeSession s = getLockedSession(userId, sessionId);
+        requireStatus(s, "IN_PROGRESS"); requirePhase(s, PracticePhase.SHOT);
+        requireActiveTimer(s, ActiveTimerType.REPETITION);
+        SessionSequenceStep step = currentStep(s);
+        step.setShotCompletedAt(OffsetDateTime.now()); sessionSequenceStepRepository.save(step);
+        s.setCurrentPhase(PracticePhase.RETURN_CENTRE); clearTimer(s);
+        return toDetailResponse(practiceSessionRepository.save(s));
+    }
+
+    @Override @Transactional
+    public PracticeSessionDetailResponse confirmReturnCentre(UUID userId, UUID sessionId) {
+        PracticeSession s = getLockedSession(userId, sessionId);
+        requireStatus(s, "IN_PROGRESS"); requirePhase(s, PracticePhase.RETURN_CENTRE);
+        SessionSequenceStep step = currentStep(s);
+        if (step.getShotCompletedAt() == null || Boolean.TRUE.equals(step.getReturnedToCenter())) throw new IllegalStateException("Shot must be complete and return must not already be recorded");
+        step.setReturnedToCenter(true); step.setReturnedToCentreAt(OffsetDateTime.now()); sessionSequenceStepRepository.save(step);
+        s.setCurrentPhase(PracticePhase.RECOVERY);
+        startTimer(s, ActiveTimerType.RECOVERY, Math.multiplyExact(s.getRecoveryTimeSeconds().longValue(), 1000L));
+        return toDetailResponse(practiceSessionRepository.save(s));
+    }
+
+    @Override @Transactional
+    public PracticeSessionDetailResponse startRecovery(UUID userId, UUID sessionId) {
+        PracticeSession s = getLockedSession(userId, sessionId); requireStatus(s,"IN_PROGRESS"); requirePhase(s,PracticePhase.RECOVERY);
+        if (s.getActiveTimerStartedAt() != null) throw new IllegalStateException("Recovery timer already started");
+        s.setActiveTimerStartedAt(OffsetDateTime.now()); return toDetailResponse(practiceSessionRepository.save(s));
+    }
+
+    @Override @Transactional
+    public PracticeSessionDetailResponse completeRecovery(UUID userId, UUID sessionId) {
+        PracticeSession s = getLockedSession(userId, sessionId); requireStatus(s,"IN_PROGRESS"); requirePhase(s,PracticePhase.RECOVERY);
+        requireActiveTimer(s, ActiveTimerType.RECOVERY); ensureTimerExpired(s);
+        if (s.getActiveSequenceStepId() == null) throw new IllegalStateException("Recovery lifecycle has no active step");
+        SessionSequenceStep step = sessionSequenceStepRepository.findByIdAndSessionId(s.getActiveSequenceStepId(), s.getId())
+                .orElseThrow(() -> new IllegalStateException("Active step does not belong to this session"));
+        if (Boolean.TRUE.equals(step.getCompleted()) || !Boolean.TRUE.equals(step.getReturnedToCenter()) || step.getReturnedToCentreAt() == null)
+            throw new IllegalStateException("Active step is already complete or return-centre is incomplete");
+        if (s.getCompletedRepetitions() == null || s.getPlannedRepetitions() == null || s.getCompletedRepetitions() >= s.getPlannedRepetitions())
+            throw new IllegalStateException("Session repetition counters are inconsistent");
+        step.setCompleted(true); step.setCompletedAt(OffsetDateTime.now()); sessionSequenceStepRepository.save(step);
+        s.setCompletedRepetitions(s.getCompletedRepetitions()+1); clearTimer(s);
+        if (s.getCompletedRepetitions().equals(s.getPlannedRepetitions())) { s.setStatus("COMPLETED"); s.setCompletedAt(OffsetDateTime.now()); }
+        else {
+            SessionSequenceStep nextStep = sessionSequenceStepRepository
+                    .findFirstBySessionIdAndCompletedFalseOrderBySequenceNumberAsc(s.getId())
+                    .orElseThrow(() -> new IllegalStateException("Next repetition step is missing"));
+            s.setCurrentPhase(PracticePhase.MOVE);
+            s.setActiveSequenceStepId(nextStep.getId());
+            startTimer(s, ActiveTimerType.REPETITION,
+                    Math.multiplyExact(s.getRepetitionDurationSeconds().longValue(), 1000L));
+        }
+        return toDetailResponse(practiceSessionRepository.save(s));
+    }
+
+    @Override @Transactional
+    public PracticeSessionDetailResponse terminateSessionEarly(UUID userId, UUID sessionId, String reason) {
+        PracticeSession s=getLockedSession(userId,sessionId);
+        if (!List.of("CREATED","IN_PROGRESS","PAUSED").contains(s.getStatus())) throw new IllegalStateException("Session is terminal");
+        if (reason == null || reason.isBlank()) throw new IllegalArgumentException("Termination reason is required");
+        s.setStatus("ABANDONED"); s.setTerminationReason(reason.trim()); clearTimer(s);
+        return toDetailResponse(practiceSessionRepository.save(s));
+    }
+
+    private void requirePhase(PracticeSession s, PracticePhase phase) { if (s.getCurrentPhase()!=phase) throw new IllegalStateException("Expected phase " + phase + " but was " + s.getCurrentPhase()); }
+    private SessionSequenceStep currentStep(PracticeSession s) {
+        if (s.getActiveSequenceStepId()==null) {
+            throw new IllegalStateException("Lifecycle state is missing its active sequence step");
+        }
+        return sessionSequenceStepRepository.findByIdAndSessionId(s.getActiveSequenceStepId(),s.getId())
+                .orElseThrow(() -> new IllegalStateException("Active sequence step does not belong to this session"));
+    }
+    private void startTimer(PracticeSession s, ActiveTimerType type, long ms) { s.setActiveTimerType(type); s.setActiveTimerRemainingMs(ms); s.setActiveTimerStartedAt(OffsetDateTime.now()); }
+    private void requireActiveTimer(PracticeSession s, ActiveTimerType type) {
+        if (s.getActiveTimerType() != type || s.getActiveTimerStartedAt() == null || s.getActiveTimerRemainingMs() == null)
+            throw new IllegalStateException("Expected running " + type + " timer");
+    }
+    private void freezeTimer(PracticeSession s) {
+        if (s.getActiveTimerType() != null && s.getActiveTimerStartedAt() != null) {
+            s.setActiveTimerRemainingMs(Math.max(0L, s.getActiveTimerRemainingMs()
+                    - Duration.between(s.getActiveTimerStartedAt(), OffsetDateTime.now()).toMillis()));
+            s.setActiveTimerStartedAt(null);
+        }
+    }
+    private void clearTimer(PracticeSession s) { s.setActiveTimerType(null); s.setActiveTimerStartedAt(null); s.setActiveTimerRemainingMs(null); }
+    private void ensureTimerExpired(PracticeSession s) {
+        if (s.getActiveTimerStartedAt()==null || s.getActiveTimerRemainingMs()==null) throw new IllegalStateException("Timer is not running");
+        long remain=s.getActiveTimerRemainingMs()-Duration.between(s.getActiveTimerStartedAt(),OffsetDateTime.now()).toMillis();
+        if (remain>0) throw new IllegalStateException("Timer has not expired");
     }
 
     @Override
     @Transactional
-    public PracticeSession pauseSession(UUID sessionId) {
-        PracticeSession practiceSession = getLockedSession(sessionId);
+    public PracticeSessionDetailResponse pauseSession(UUID userId, UUID sessionId) {
+        PracticeSession practiceSession = getLockedSession(userId, sessionId);
         requireStatus(practiceSession, "IN_PROGRESS");
 
         practiceSession.setStatus("PAUSED");
         practiceSession.setPausedAt(OffsetDateTime.now());
-        return practiceSessionRepository.save(practiceSession);
+        freezeTimer(practiceSession);
+        PracticeSession savedSession = practiceSessionRepository.save(practiceSession);
+        return toDetailResponse(savedSession);
     }
 
     @Override
     @Transactional
-    public PracticeSession resumeSession(UUID sessionId) {
-        PracticeSession practiceSession = getLockedSession(sessionId);
+    public PracticeSessionDetailResponse resumeSession(UUID userId, UUID sessionId) {
+        PracticeSession practiceSession = getLockedSession(userId, sessionId);
         requireStatus(practiceSession, "PAUSED");
 
         OffsetDateTime now = OffsetDateTime.now();
@@ -314,53 +536,131 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
         addPausedSeconds(practiceSession, pausedAt, now);
         practiceSession.setPausedAt(null);
         practiceSession.setStatus("IN_PROGRESS");
-        return practiceSessionRepository.save(practiceSession);
+        if (practiceSession.getActiveTimerType() != null) practiceSession.setActiveTimerStartedAt(now);
+        PracticeSession savedSession = practiceSessionRepository.save(practiceSession);
+        return toDetailResponse(savedSession);
     }
 
     @Override
     @Transactional
-    public PracticeSession completeSession(UUID sessionId) {
-        PracticeSession practiceSession = getLockedSession(sessionId);
-        String status = practiceSession.getStatus();
-        if (!"IN_PROGRESS".equals(status) && !"PAUSED".equals(status)) {
-            throw new IllegalStateException(
-                    "Only IN_PROGRESS or PAUSED practice sessions can be completed; current status is " + status
-            );
-        }
-
-        OffsetDateTime completedAt = OffsetDateTime.now();
-        if ("PAUSED".equals(status)) {
-            OffsetDateTime pausedAt = practiceSession.getPausedAt();
-            if (pausedAt == null) {
-                throw new IllegalStateException("Paused session has no pausedAt timestamp");
-            }
-            addPausedSeconds(practiceSession, pausedAt, completedAt);
-            practiceSession.setPausedAt(null);
-        }
-
-        OffsetDateTime startedAt = practiceSession.getStartedAt();
-        if (startedAt == null) {
-            throw new IllegalStateException("Practice session has no startedAt timestamp");
-        }
-
-        long elapsedSeconds = Math.max(0L, Duration.between(startedAt, completedAt).getSeconds());
-        int pausedSeconds = practiceSession.getTotalPausedSeconds() == null
-                ? 0
-                : practiceSession.getTotalPausedSeconds();
-        long activeSeconds = Math.max(0L, elapsedSeconds - pausedSeconds);
-
-        practiceSession.setCompletedAt(completedAt);
-        practiceSession.setActualDurationSeconds(Math.toIntExact(activeSeconds));
-        practiceSession.setStatus("COMPLETED");
-        return practiceSessionRepository.save(practiceSession);
+    public PracticeSessionDetailResponse completeSession(UUID userId, UUID sessionId) {
+        throw new IllegalStateException("Normal completion occurs only when the final recovery finishes");
     }
 
-    private PracticeSession getLockedSession(UUID id) {
-        if (id == null) {
+    @Override
+    @Transactional
+    public PracticeSessionDetailResponse abandonSession(UUID userId, UUID sessionId) {
+        throw new IllegalArgumentException("A caller-provided termination reason is required");
+    }
+
+    @Override @Transactional
+    public PracticeSessionDetailResponse abandonSession(UUID userId, UUID sessionId, String reason) {
+        return terminateSessionEarly(userId, sessionId, reason);
+    }
+
+    private PracticeSession findOwnedSession(UUID userId, UUID sessionId) {
+        validateOwnershipIds(userId, sessionId);
+        return practiceSessionRepository.findByIdAndUserId(sessionId, userId)
+                .orElseThrow(() -> new java.util.NoSuchElementException(
+                        "Practice session not found for the specified user"));
+    }
+
+    private PracticeSession getLockedSession(UUID userId, UUID sessionId) {
+        validateOwnershipIds(userId, sessionId);
+        return practiceSessionRepository.findByIdAndUserIdForUpdate(sessionId, userId)
+                .orElseThrow(() -> new java.util.NoSuchElementException(
+                        "Practice session not found for the specified user"));
+    }
+
+    private void validateOwnershipIds(UUID userId, UUID sessionId) {
+        requireAuthenticatedOwner(userId);
+        if (sessionId == null) {
             throw new IllegalArgumentException("sessionId must not be null");
         }
-        return practiceSessionRepository.findByIdForUpdate(id)
-                .orElseThrow(() -> new java.util.NoSuchElementException("Practice session not found: " + id));
+    }
+
+    private UUID requireAuthenticatedOwner(UUID requestedUserId) {
+        UUID authenticatedProfileId = currentProfileProvider.getCurrentProfileId();
+        requireRequestedOwner(requestedUserId, authenticatedProfileId);
+        return authenticatedProfileId;
+    }
+
+    private void requireRequestedOwner(UUID requestedUserId, UUID authenticatedProfileId) {
+        if (requestedUserId == null || !authenticatedProfileId.equals(requestedUserId)) {
+            throw new AccessDeniedException("Requested user does not match the authenticated user");
+        }
+    }
+
+    private PracticeSessionDetailResponse toDetailResponse(PracticeSession practiceSession) {
+        List<Short> playerPositionIds = new ArrayList<>();
+        List<Short> opponentPositionIds = new ArrayList<>();
+        for (SessionPositionSelection selection :
+                sessionPositionSelectionRepository.findById_SessionId(practiceSession.getId())) {
+            if ("PLAYER".equals(selection.getId().getCourtSide())) {
+                playerPositionIds.add(selection.getId().getPositionId());
+            } else if ("OPPONENT".equals(selection.getId().getCourtSide())) {
+                opponentPositionIds.add(selection.getId().getPositionId());
+            }
+        }
+
+        List<Short> shotTypeIds = sessionShotSelectionRepository
+                .findById_SessionId(practiceSession.getId()).stream()
+                .map(selection -> selection.getId().getShotTypeId())
+                .toList();
+
+        List<SessionSequenceStepResponse> sequenceSteps = sessionSequenceStepRepository
+                .findBySessionIdOrderBySequenceNumberAsc(practiceSession.getId()).stream()
+                .map(this::toSequenceStepResponse)
+                .toList();
+
+        PracticeSessionDetailResponse response = new PracticeSessionDetailResponse();
+        response.setId(practiceSession.getId());
+        response.setStatus(practiceSession.getStatus());
+        response.setPlannedRepetitions(practiceSession.getPlannedRepetitions());
+        response.setCompletedRepetitions(practiceSession.getCompletedRepetitions());
+        response.setRecoveryTimeSeconds(practiceSession.getRecoveryTimeSeconds());
+        response.setRepetitionDurationSeconds(
+                practiceSession.getRepetitionDurationSeconds()
+        );
+        response.setPreparationTimeSeconds(
+                practiceSession.getPreparationTimeSeconds()
+        );
+        response.setActualDurationSeconds(practiceSession.getActualDurationSeconds());
+        response.setTotalPausedSeconds(practiceSession.getTotalPausedSeconds());
+        response.setCreatedAt(practiceSession.getCreatedAt());
+        response.setStartedAt(practiceSession.getStartedAt());
+        response.setPausedAt(practiceSession.getPausedAt());
+        response.setCompletedAt(practiceSession.getCompletedAt());
+        response.setPlayerPositionIds(playerPositionIds);
+        response.setOpponentPositionIds(opponentPositionIds);
+        response.setShotTypeIds(shotTypeIds);
+        response.setSequenceSteps(sequenceSteps);
+        response.setCurrentPhase(practiceSession.getCurrentPhase() == null ? null : practiceSession.getCurrentPhase().name());
+        response.setActiveTimerType(practiceSession.getActiveTimerType() == null ? null : practiceSession.getActiveTimerType().name());
+        response.setActiveTimerRemainingMs(remainingMs(practiceSession));
+        response.setActiveTimerStartedAt(practiceSession.getActiveTimerStartedAt());
+        response.setActiveSequenceStepId(practiceSession.getActiveSequenceStepId());
+        response.setTerminationReason(practiceSession.getTerminationReason());
+        return response;
+    }
+
+    private Long remainingMs(PracticeSession session) {
+        if (session.getActiveTimerRemainingMs() == null) return null;
+        if (session.getActiveTimerStartedAt() == null) return session.getActiveTimerRemainingMs();
+        return Math.max(0L, session.getActiveTimerRemainingMs() - Duration.between(session.getActiveTimerStartedAt(), OffsetDateTime.now()).toMillis());
+    }
+
+    private SessionSequenceStepResponse toSequenceStepResponse(SessionSequenceStep step) {
+        SessionSequenceStepResponse response = new SessionSequenceStepResponse();
+        response.setId(step.getId());
+        response.setSequenceNumber(step.getSequenceNumber());
+        response.setPlayerPositionId(step.getPlayerPositionId());
+        response.setOpponentPositionId(step.getOpponentPositionId());
+        response.setShotTypeId(step.getShotTypeId());
+        response.setCompleted(step.getCompleted());
+        response.setReturnedToCenter(step.getReturnedToCenter());
+        response.setCompletedAt(step.getCompletedAt());
+        return response;
     }
 
     private void requireStatus(PracticeSession practiceSession, String expectedStatus) {

@@ -20,3 +20,5 @@
 - Live practice now shares the 3D court projection and shows illustrative, clock-synced footwork, shot flight and return-to-base guides.
 
 - Practice Debrief is implemented on `feat/practice-debrief`. New local records include phase times and issued cues. History can reopen the report, edit optional pace feedback and replay the saved plan.
+
+- The `feat/practice-debrief-upstream-sync` branch brings Practice Debrief commit `b5954c4` together with upstream `main` at `1872b8a`. The Expo app, assets and tests now run from `frontend/`. Verified all 16 unit tests, TypeScript, scoped lint, the full Chrome practice flow, four mobile viewport widths, and web and Android exports. Full lint reports the same 163 errors and 17 warnings in retained legacy files. Android device testing remains open.

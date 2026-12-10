@@ -18,7 +18,7 @@ const path = require('node:path');
   };
   const click = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' }).click();
   const heading = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor({ timeout: 25000 });
-  const root = path.resolve('docs/design/design-audit');
+  const root = path.resolve(__dirname, '../../docs/design/design-audit');
   const shot = async (page, name, dir = 'redesign') => {
     if (process.env.SHUTTLE_QA_CAPTURE !== '1') return;
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));

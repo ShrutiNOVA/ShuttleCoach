@@ -34,6 +34,20 @@ public class PracticeSession {
     private OffsetDateTime pausedAt;
     @Column(name = "total_paused_seconds", nullable = false)
     private Integer totalPausedSeconds = 0;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "current_phase", length = 20)
+    private PracticePhase currentPhase;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "active_timer_type", length = 20)
+    private ActiveTimerType activeTimerType;
+    @Column(name = "active_timer_started_at")
+    private OffsetDateTime activeTimerStartedAt;
+    @Column(name = "active_timer_remaining_ms")
+    private Long activeTimerRemainingMs;
+    @Column(name = "active_sequence_step_id")
+    private UUID activeSequenceStepId;
+    @Column(name = "termination_reason", length = 100)
+    private String terminationReason;
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
     @ManyToOne(optional = false)
@@ -80,6 +94,19 @@ public class PracticeSession {
 
     public Integer getTotalPausedSeconds() { return totalPausedSeconds; }
     public void setTotalPausedSeconds(Integer totalPausedSeconds) { this.totalPausedSeconds = totalPausedSeconds; }
+
+    public PracticePhase getCurrentPhase() { return currentPhase; }
+    public void setCurrentPhase(PracticePhase currentPhase) { this.currentPhase = currentPhase; }
+    public ActiveTimerType getActiveTimerType() { return activeTimerType; }
+    public void setActiveTimerType(ActiveTimerType activeTimerType) { this.activeTimerType = activeTimerType; }
+    public OffsetDateTime getActiveTimerStartedAt() { return activeTimerStartedAt; }
+    public void setActiveTimerStartedAt(OffsetDateTime activeTimerStartedAt) { this.activeTimerStartedAt = activeTimerStartedAt; }
+    public Long getActiveTimerRemainingMs() { return activeTimerRemainingMs; }
+    public void setActiveTimerRemainingMs(Long activeTimerRemainingMs) { this.activeTimerRemainingMs = activeTimerRemainingMs; }
+    public UUID getActiveSequenceStepId() { return activeSequenceStepId; }
+    public void setActiveSequenceStepId(UUID activeSequenceStepId) { this.activeSequenceStepId = activeSequenceStepId; }
+    public String getTerminationReason() { return terminationReason; }
+    public void setTerminationReason(String terminationReason) { this.terminationReason = terminationReason; }
 
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(OffsetDateTime createdAt) { this.createdAt = createdAt; }

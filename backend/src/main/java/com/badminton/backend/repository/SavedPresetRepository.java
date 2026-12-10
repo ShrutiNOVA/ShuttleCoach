@@ -11,4 +11,5 @@ public interface SavedPresetRepository extends JpaRepository<SavedPreset, UUID> 
     List<SavedPreset> findByUserIdOrderByCreatedAtDesc(UUID userId);
 
     Optional<SavedPreset> findByIdAndUserId(UUID id, UUID userId);
+
 }

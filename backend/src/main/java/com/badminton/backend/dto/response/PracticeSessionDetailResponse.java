@@ -10,6 +10,8 @@ public class PracticeSessionDetailResponse {
     private Integer plannedRepetitions;
     private Integer completedRepetitions;
     private Integer recoveryTimeSeconds;
+    private Integer repetitionDurationSeconds;
+    private Integer preparationTimeSeconds;
     private Integer actualDurationSeconds;
     private Integer totalPausedSeconds;
     private OffsetDateTime createdAt;
@@ -20,6 +22,12 @@ public class PracticeSessionDetailResponse {
     private List<Short> opponentPositionIds;
     private List<Short> shotTypeIds;
     private List<SessionSequenceStepResponse> sequenceSteps;
+    private String currentPhase;
+    private String activeTimerType;
+    private Long activeTimerRemainingMs;
+    private OffsetDateTime activeTimerStartedAt;
+    private UUID activeSequenceStepId;
+    private String terminationReason;
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
@@ -35,6 +43,12 @@ public class PracticeSessionDetailResponse {
 
     public Integer getRecoveryTimeSeconds() { return recoveryTimeSeconds; }
     public void setRecoveryTimeSeconds(Integer recoveryTimeSeconds) { this.recoveryTimeSeconds = recoveryTimeSeconds; }
+
+    public Integer getRepetitionDurationSeconds() { return repetitionDurationSeconds; }
+    public void setRepetitionDurationSeconds(Integer repetitionDurationSeconds) { this.repetitionDurationSeconds = repetitionDurationSeconds; }
+
+    public Integer getPreparationTimeSeconds() { return preparationTimeSeconds; }
+    public void setPreparationTimeSeconds(Integer preparationTimeSeconds) { this.preparationTimeSeconds = preparationTimeSeconds; }
 
     public Integer getActualDurationSeconds() { return actualDurationSeconds; }
     public void setActualDurationSeconds(Integer actualDurationSeconds) { this.actualDurationSeconds = actualDurationSeconds; }
@@ -65,4 +79,16 @@ public class PracticeSessionDetailResponse {
 
     public List<SessionSequenceStepResponse> getSequenceSteps() { return sequenceSteps; }
     public void setSequenceSteps(List<SessionSequenceStepResponse> sequenceSteps) { this.sequenceSteps = sequenceSteps; }
+    public String getCurrentPhase() { return currentPhase; }
+    public void setCurrentPhase(String currentPhase) { this.currentPhase = currentPhase; }
+    public String getActiveTimerType() { return activeTimerType; }
+    public void setActiveTimerType(String activeTimerType) { this.activeTimerType = activeTimerType; }
+    public Long getActiveTimerRemainingMs() { return activeTimerRemainingMs; }
+    public void setActiveTimerRemainingMs(Long activeTimerRemainingMs) { this.activeTimerRemainingMs = activeTimerRemainingMs; }
+    public OffsetDateTime getActiveTimerStartedAt() { return activeTimerStartedAt; }
+    public void setActiveTimerStartedAt(OffsetDateTime activeTimerStartedAt) { this.activeTimerStartedAt = activeTimerStartedAt; }
+    public UUID getActiveSequenceStepId() { return activeSequenceStepId; }
+    public void setActiveSequenceStepId(UUID activeSequenceStepId) { this.activeSequenceStepId = activeSequenceStepId; }
+    public String getTerminationReason() { return terminationReason; }
+    public void setTerminationReason(String terminationReason) { this.terminationReason = terminationReason; }
 }

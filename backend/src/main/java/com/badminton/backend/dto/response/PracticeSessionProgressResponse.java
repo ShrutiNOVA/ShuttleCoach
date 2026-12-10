@@ -1,8 +1,14 @@
 package com.badminton.backend.dto.response;
 
 import java.util.UUID;
+import java.time.OffsetDateTime;
 
 public class PracticeSessionProgressResponse {
+    private String currentPhase;
+    private String activeTimerType;
+    private Long activeTimerRemainingMs;
+    private OffsetDateTime activeTimerStartedAt;
+    private UUID activeSequenceStepId;
     private UUID sessionId;
     private String status;
     private Integer plannedRepetitions;
@@ -35,4 +41,14 @@ public class PracticeSessionProgressResponse {
 
     public Boolean getSessionComplete() { return sessionComplete; }
     public void setSessionComplete(Boolean sessionComplete) { this.sessionComplete = sessionComplete; }
+    public String getCurrentPhase() { return currentPhase; }
+    public void setCurrentPhase(String value) { currentPhase = value; }
+    public String getActiveTimerType() { return activeTimerType; }
+    public void setActiveTimerType(String value) { activeTimerType = value; }
+    public Long getActiveTimerRemainingMs() { return activeTimerRemainingMs; }
+    public void setActiveTimerRemainingMs(Long value) { activeTimerRemainingMs = value; }
+    public OffsetDateTime getActiveTimerStartedAt() { return activeTimerStartedAt; }
+    public void setActiveTimerStartedAt(OffsetDateTime value) { activeTimerStartedAt = value; }
+    public UUID getActiveSequenceStepId() { return activeSequenceStepId; }
+    public void setActiveSequenceStepId(UUID value) { activeSequenceStepId = value; }
 }

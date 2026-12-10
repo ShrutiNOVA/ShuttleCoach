@@ -7,6 +7,7 @@ ShuttleCoach is an Expo and React Native app for timed badminton shadow practice
 Use Node 24.15 or another Node version supported by Metro.
 
 ```sh
+cd frontend
 npm ci
 npm run web
 ```
@@ -22,7 +23,7 @@ npx expo-doctor
 
 The current mobile flow stores preferences and timed sessions on the device. See the [design audit](docs/design/APP_AUDIT.md), [design system](docs/design/DESIGN_SYSTEM.md) and [verification report](docs/design/QA_REPORT.md) for frontend and integration scope.
 
-To run the browser smoke test, start the app or serve an Expo web export. Use Playwright and Chromium from an existing tools install or install them outside the project to keep them out of the app dependency tree.
+To run the browser smoke test from `frontend/`, start the app or serve an Expo web export. Use Playwright and Chromium from an existing tools install or install them outside the project to keep them out of the app dependency tree.
 
 ```sh
 npm install --prefix /tmp/shuttlecoach-browser-qa playwright
