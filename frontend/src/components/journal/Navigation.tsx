@@ -24,8 +24,8 @@ export function Navigation({ path }: { path: string }) {
           return (
             <Tap key={tab.path} accessibilityRole="tab" selected={active} accessibilityLabel={tab.label}
               onPress={() => { if (!active) router.navigate(tab.path); }} style={styles.tab}>
-              <View style={[styles.glyph, active && styles.active]}><Icon name={tab.icon} size={19} color={active ? colors.onAccent : colors.muted} /></View>
-              <Copy variant="small" color={active ? colors.ink : colors.muted} style={active ? styles.label : undefined}>{tab.label}</Copy>
+              <View style={[styles.glyph, active && styles.active]}><Icon name={tab.icon} size={19} color={active ? colors.onAccent : colors.liveMuted} /></View>
+              <Copy variant="small" color={active ? colors.onDark : colors.liveMuted} style={active ? styles.label : undefined}>{tab.label}</Copy>
             </Tap>
           );
         })}
@@ -35,7 +35,7 @@ export function Navigation({ path }: { path: string }) {
 }
 
 const useStyles = createThemeStyles((colors) => StyleSheet.create({
-  bar: { backgroundColor: colors.paper, borderTopWidth: 1, borderColor: colors.line },
+  bar: { backgroundColor: colors.navSurface, borderTopWidth: 1, borderColor: colors.navDivider },
   row: { maxWidth: layout.max, width: '100%', alignSelf: 'center', flexDirection: 'row', paddingHorizontal: 10, paddingVertical: 3 },
   tab: { flex: 1, alignItems: 'center', borderRadius: 10, minHeight: 58, gap: 1 },
   glyph: { width: 40, height: 27, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
