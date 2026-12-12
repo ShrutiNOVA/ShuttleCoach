@@ -1,3 +1,4 @@
+import { useNavigationInset } from '@/components/journal/navigationInset';
 import { useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -12,6 +13,7 @@ import { GlassSurface, JournalCanvas, JournalSession, JourneyHeader, journalLayo
 import { dayKey, durationLabel, groupEntries, overview, sortRecords, type Period } from '@/features/history/calendar';
 
 export default function HistoryScreen() {
+  const navInset = useNavigationInset();
   const colors = useColors();
   const styles = useStyles();
   const { session, from } = useLocalSearchParams<{ session?: string; from?: 'journal' | 'log' }>();
@@ -29,7 +31,7 @@ export default function HistoryScreen() {
 
   return (
     <JournalCanvas withTabs>
-      <ScrollView contentContainerStyle={journalLayout.content}>
+      <ScrollView contentContainerStyle={[journalLayout.content, { paddingBottom: navInset + 24 }]}>
         <JourneyHeader />
         {!loaded && <Skeleton />}
         {loaded && storageError && (

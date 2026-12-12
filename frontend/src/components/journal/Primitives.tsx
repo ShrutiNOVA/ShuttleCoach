@@ -6,6 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useColors, createThemeStyles, layout, type } from './tokens';
+import { useNavigationInset } from './navigationInset';
 import { Icon, type IconName } from './Icon';
 
 export function Copy({ children, variant = 'body', color, style, heading = false }: {
@@ -74,15 +75,16 @@ export function Page({ children, dark = false, footer, scrollProps }: {
   scrollProps?: Pick<ScrollViewProps, 'onLayout' | 'onScroll' | 'scrollEventThrottle'>;
 }) {
   const styles = useStyles();
+  const navInset = useNavigationInset();
   const colors = useColors();
   return (
-    <SafeAreaView edges={footer ? ['top', 'bottom'] : ['top']} style={[styles.page, dark && styles.live]}>
+    <SafeAreaView edges={footer && !navInset ? ['top', 'bottom'] : ['top']} style={[styles.page, dark && styles.live]}>
       <StatusBar style={dark || colors.isDark ? 'light' : 'dark'} />
-      <ScrollView {...scrollProps} style={styles.scroll} contentContainerStyle={styles.content}
+      <ScrollView {...scrollProps} style={styles.scroll} contentContainerStyle={[styles.content, !!navInset && !footer && { paddingBottom: navInset + 24 }]}
         keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
-      {footer && <View style={[styles.footer, dark && styles.darkFooter]}>{footer}</View>}
+      {footer && <View style={[styles.footer, dark && styles.darkFooter, !!navInset && { marginBottom: navInset }]}>{footer}</View>}
     </SafeAreaView>
   );
 }

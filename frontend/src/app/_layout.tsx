@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import { View } from 'react-native';
-import { Navigation } from '@/components/journal/Navigation';
+import { Navigation, hasBottomNavigation } from '@/components/journal/Navigation';
+import { NavigationInsetContext } from '@/components/journal/navigationInset';
 import { PaletteContext, paletteFor } from '@/components/journal/tokens';
 import { LearningProvider } from '@/features/learning/LearningContext';
 import { PassportProvider } from '@/features/profile/usePassport';
@@ -8,6 +10,7 @@ import { JournalProvider, useJournal } from '@/features/practice/JournalContext'
 
 function ThemedApp() {
   const path = usePathname();
+  const [barHeight, setBarHeight] = useState(72);
   const { preferences } = useJournal();
   const colors = paletteFor(preferences.darkTheme);
   const base = colors.isDark ? DarkTheme : DefaultTheme;
@@ -22,8 +25,10 @@ function ThemedApp() {
         <LearningProvider>
           <PassportProvider>
             <View style={{ flex: 1, backgroundColor: colors.canvas }}>
-              <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
-              <Navigation path={path === '/footwork-guides' ? '/training-hub' : path} />
+              <NavigationInsetContext.Provider value={hasBottomNavigation(path) ? barHeight : 0}>
+                <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
+              </NavigationInsetContext.Provider>
+              <Navigation path={path} onHeight={setBarHeight} />
             </View>
           </PassportProvider>
         </LearningProvider>

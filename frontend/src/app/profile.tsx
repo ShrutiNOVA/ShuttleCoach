@@ -1,3 +1,4 @@
+import { useNavigationInset } from '@/components/journal/navigationInset';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -25,6 +26,7 @@ const settings = () => router.push('/profile-settings');
 const train = () => router.push('/training-hub');
 
 export default function ProfileScreen() {
+  const navInset = useNavigationInset();
   const colors = useColors();
   const styles = useStyles();
   const local = usePassport();
@@ -48,7 +50,7 @@ export default function ProfileScreen() {
 
   return (
     <JournalCanvas withTabs>
-      <ScrollView contentContainerStyle={[journalLayout.content, styles.page]}>
+      <ScrollView contentContainerStyle={[journalLayout.content, styles.page, { paddingBottom: navInset + 24 }]}>
         <View style={journalLayout.row}>
           <View style={styles.flex}>
             <Copy variant="label" color={colors.spruce} style={styles.eyebrow}>THE ATHLETE IN YOU</Copy>

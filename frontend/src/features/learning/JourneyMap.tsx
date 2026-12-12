@@ -1,3 +1,4 @@
+import { useNavigationInset } from '@/components/journal/navigationInset';
 import { memo, useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Animated, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -259,6 +260,7 @@ function JourneyCanvas({ children }: { children: ReactNode }) {
 }
 
 export function JourneyMap() {
+  const navInset = useNavigationInset();
   const colors = useColors();
   const styles = useStyles();
   const { progress, loading, error, reload } = useLearning();
@@ -318,7 +320,7 @@ export function JourneyMap() {
 
   return (
     <JourneyCanvas>
-      <ScrollView ref={scroll} contentContainerStyle={styles.mapContent} onScroll={handleScroll}
+      <ScrollView ref={scroll} contentContainerStyle={[styles.mapContent, { paddingBottom: navInset + 80 }]} onScroll={handleScroll}
         scrollEventThrottle={64} onLayout={(event) => setViewport(event.nativeEvent.layout.height)}>
         <View style={styles.hero}>
           <Copy variant="label" color={colors.liveMuted} style={styles.eyebrow}>THE ROAD TO THE COURT</Copy>
@@ -346,7 +348,7 @@ export function JourneyMap() {
         ))}
       </ScrollView>
       {far && next && !list && (
-        <Tap accessibilityLabel="Return to current lesson" onPress={() => jump(true)} style={styles.return}>
+        <Tap accessibilityLabel="Return to current lesson" onPress={() => jump(true)} style={[styles.return, { bottom: navInset + 8 }]}>
           <Icon name="practice" size={17} color={colors.spruce} />
           <Copy variant="button" color={colors.spruce}>Return to current lesson</Copy>
         </Tap>
@@ -363,7 +365,7 @@ export function JourneyMap() {
 
 const useStyles = createThemeStyles((colors) => StyleSheet.create({
   canvas: { backgroundColor: colors.isDark ? colors.paper : '#EAF5EC', flex: 1 },
-  mapContent: { width: '100%', maxWidth: layout.max, alignSelf: 'center', paddingHorizontal: 14, paddingTop: 12, paddingBottom: 80 },
+  mapContent: { width: '100%', maxWidth: layout.max, alignSelf: 'center', paddingHorizontal: 14, paddingTop: 12 },
   hero: { borderRadius: 24, backgroundColor: colors.live, paddingHorizontal: 18, paddingVertical: 15, gap: 5 },
   eyebrow: { letterSpacing: 1.6 },
   compactTitle: { fontSize: 39, lineHeight: 42, letterSpacing: -2.1 },
@@ -401,7 +403,7 @@ const useStyles = createThemeStyles((colors) => StyleSheet.create({
   listRow: { padding: 10, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.isDark ? colors.paper : '#F8FCF8' },
   flex: { flex: 1 },
   notice: { padding: 12, gap: 10 },
-  return: { position: 'absolute', bottom: 8, alignSelf: 'center', flexDirection: 'row', alignItems: 'center',
+  return: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center',
     gap: 6, paddingHorizontal: 12, borderRadius: 24, backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1,
     boxShadow: '0px 3px 10px rgba(7,50,57,0.12)' },
   modal: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 10 },
