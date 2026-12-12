@@ -5,7 +5,7 @@ import { CourtScene } from '@/components/journal/CourtScene';
 import { at, baseLocation, pointString, project, zonePoint, type Point } from '@/components/journal/courtProjection';
 import { Icon } from '@/components/journal/Icon';
 import { Copy } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import type { DrillCue } from './model';
 import { shotFlight } from './shotFlight';
 
@@ -29,14 +29,18 @@ function sceneY(point: Point) {
 }
 
 function Marker({ point, text, color, base = false }: { point: Point; text: string; color: string; base?: boolean }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={[styles.marker, at({ x: point.x, y: sceneY(point) }), { backgroundColor: color }, base && styles.base]}>
-      <Copy variant="label" color={base ? colors.paper : colors.ink}>{text}</Copy>
+      <Copy variant="label" color={base ? colors.onDark : colors.onAccent}>{text}</Copy>
     </View>
   );
 }
 
 function Legend({ label, color }: { label: string; color: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.legendItem}>
       <View style={[styles.legendDot, { backgroundColor: color }]} />
@@ -46,6 +50,8 @@ function Legend({ label, color }: { label: string; color: string }) {
 }
 
 export const LiveCourt = memo(function LiveCourt({ cue, phase, deadline, durationMs, pausedRemainingMs, coach, contrast, reduced }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   const [progress] = useState(() => new Animated.Value(0));
   const [size, setSize] = useState({ width: 0, height: 0 });
   const base = project(0, baseLocation(coach).depth);
@@ -124,7 +130,7 @@ export const LiveCourt = memo(function LiveCourt({ cue, phase, deadline, duratio
               { translateY: progress.interpolate({ inputRange: flightRange, outputRange: flight.points.map((point) => pixelY(point) - 11), extrapolate: 'clamp' }) },
             ],
           }]}>
-            <Icon name="shuttle" size={15} color={colors.paper} />
+            <Icon name="shuttle" size={15} color={colors.onDark} />
           </Animated.View>
         )}
       </View>
@@ -138,7 +144,7 @@ export const LiveCourt = memo(function LiveCourt({ cue, phase, deadline, duratio
   );
 });
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   courtBlock: { gap: 4 },
   scene: { height: 255, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.liveSurface, position: 'relative' },
   marker: { position: 'absolute', width: 32, height: 26, transform: [{ translateX: -16 }, { translateY: -13 }],
@@ -151,4 +157,4 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 14, paddingVertical: 3 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 10, height: 4, borderRadius: 3 },
-});
+}));

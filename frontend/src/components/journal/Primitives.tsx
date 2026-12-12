@@ -5,22 +5,24 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { colors, layout, type } from './tokens';
+import { useColors, createThemeStyles, layout, type } from './tokens';
 import { Icon, type IconName } from './Icon';
 
-export function Copy({ children, variant = 'body', color = colors.ink, style, heading = false }: {
+export function Copy({ children, variant = 'body', color, style, heading = false }: {
   children: ReactNode;
   variant?: keyof typeof type;
   color?: string;
   style?: StyleProp<TextStyle>;
   heading?: boolean;
 }) {
-  return <Text accessibilityRole={heading ? 'header' : undefined} style={[type[variant], { color }, style]}>{children}</Text>;
+  const colors = useColors();
+  return <Text accessibilityRole={heading ? 'header' : undefined} style={[type[variant], { color: color ?? colors.ink }, style]}>{children}</Text>;
 }
 
 export function Tap({
   children, style, selected, disabled, ...props
 }: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; selected?: boolean }) {
+  const styles = useStyles();
   const [focused, setFocused] = useState(false);
   const role = props.accessibilityRole ?? 'button';
   const webToggle = Platform.OS === 'web' && role === 'button' && selected !== undefined;
@@ -42,7 +44,9 @@ export function Button({ label, onPress, icon, secondary = false, dark = false, 
   label: string; onPress: () => void; icon?: IconName; secondary?: boolean; dark?: boolean;
   disabled?: boolean; style?: StyleProp<ViewStyle>;
 }) {
-  const foreground = secondary && dark ? colors.canvas : colors.ink;
+  const colors = useColors();
+  const styles = useStyles();
+  const foreground = secondary ? (dark ? colors.onDark : colors.ink) : colors.onAccent;
   return (
     <Tap onPress={onPress} disabled={disabled} style={[styles.button, secondary && (dark ? styles.darkSecondary : styles.secondary), style]}>
       <Copy variant="button" color={foreground} style={styles.buttonLabel}>{label}</Copy>
@@ -54,9 +58,11 @@ export function Button({ label, onPress, icon, secondary = false, dark = false, 
 export function IconButton({ label, icon, onPress, dark = false, disabled = false }: {
   label: string; icon: IconName; onPress: () => void; dark?: boolean; disabled?: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Tap accessibilityLabel={label} onPress={onPress} disabled={disabled} style={[styles.icon, dark && styles.darkSecondary]}>
-      <Icon name={icon} color={dark ? colors.canvas : colors.ink} />
+      <Icon name={icon} color={dark ? colors.onDark : colors.ink} />
     </Tap>
   );
 }
@@ -67,9 +73,11 @@ export function Page({ children, dark = false, footer, scrollProps }: {
   footer?: ReactNode;
   scrollProps?: Pick<ScrollViewProps, 'onLayout' | 'onScroll' | 'scrollEventThrottle'>;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <SafeAreaView edges={footer ? ['top', 'bottom'] : ['top']} style={[styles.page, dark && styles.live]}>
-      <StatusBar style={dark ? 'light' : 'dark'} />
+      <StatusBar style={dark || colors.isDark ? 'light' : 'dark'} />
       <ScrollView {...scrollProps} style={styles.scroll} contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled">
         {children}
@@ -80,6 +88,8 @@ export function Page({ children, dark = false, footer, scrollProps }: {
 }
 
 export function Intro({ title, subtitle, eyebrow }: { title: string; subtitle?: string; eyebrow?: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.intro}>
       {eyebrow && <Copy variant="label" color={colors.muted}>{eyebrow}</Copy>}
@@ -90,12 +100,14 @@ export function Intro({ title, subtitle, eyebrow }: { title: string; subtitle?: 
 }
 
 export function Panel({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const styles = useStyles();
   return <View style={[styles.panel, style]}>{children}</View>;
 }
 
 export function Chips<T extends string | number>({ options, value, label, format, onChange }: {
   options: readonly T[]; value: T; label: string; format: (value: T) => string; onChange: (value: T) => void;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.chips} accessibilityLabel={label}>
       {options.map((option) => (
@@ -109,7 +121,7 @@ export function Chips<T extends string | number>({ options, value, label, format
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   tap: { borderWidth: 2, borderColor: 'transparent', minHeight: layout.touch, justifyContent: 'center' },
   focus: { borderColor: colors.focus },
   pressed: { opacity: 0.76 },
@@ -130,4 +142,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { minWidth: layout.touch, flexGrow: 1, alignItems: 'center', borderRadius: 10, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 8, paddingVertical: 4 },
   selected: { borderColor: colors.focus, backgroundColor: colors.selected },
-});
+}));

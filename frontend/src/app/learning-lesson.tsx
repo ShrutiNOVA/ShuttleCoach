@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button, Chips, Copy, IconButton, Intro, Page, Panel, Tap } from '@/components/journal/Primitives';
 import { Icon } from '@/components/journal/Icon';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { useJournal } from '@/features/practice/JournalContext';
 import { lessonById, worlds, type Lesson, type LessonContent } from '@/features/learning/curriculum';
 import { useLearning } from '@/features/learning/LearningContext';
@@ -33,6 +33,8 @@ export default function LearningLessonRoute() {
 }
 
 function LearningLesson({ lesson, content, initial }: { lesson: Lesson; content: LessonContent; initial?: LessonProgress }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { progress, apply, error } = useLearning();
   const { records } = useJournal();
   const reduced = useJourneyMotion();
@@ -163,6 +165,8 @@ function LearningLesson({ lesson, content, initial }: { lesson: Lesson; content:
 function CompletionBanner({ worldDone, worldTitle, name, reduced }: {
   worldDone: boolean; worldTitle: string; name: string; reduced: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [entry] = useState(() => new Animated.Value(reduced ? 1 : 0));
   useEffect(() => {
     if (reduced) { entry.setValue(1); return; }
@@ -177,18 +181,18 @@ function CompletionBanner({ worldDone, worldTitle, name, reduced }: {
     }]}>
       <View style={styles.mark}><Icon name="check" size={26} /></View>
       <Copy variant="label" color={colors.accent}>{worldDone ? 'WORLD COMPLETE' : 'LESSON COMPLETE'}</Copy>
-      <Copy variant="title" color={colors.paper} heading>{worldDone ? worldTitle : name}</Copy>
+      <Copy variant="title" color={colors.onDark} heading>{worldDone ? worldTitle : name}</Copy>
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   navigation: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 },
   card: { gap: 10 },
-  tip: { backgroundColor: '#E5F5EC', padding: 11, borderRadius: 11, gap: 3 },
+  tip: { backgroundColor: colors.isDark ? colors.paper : '#E5F5EC', padding: 11, borderRadius: 11, gap: 3 },
   answer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10,
     gap: 8, borderRadius: 11, backgroundColor: colors.canvas },
   correct: { backgroundColor: colors.selected },
   completed: { backgroundColor: colors.live, borderRadius: 23, padding: 20, gap: 10 },
   mark: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
-});
+}));

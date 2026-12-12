@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Court } from '@/components/journal/Court';
 import { Icon } from '@/components/journal/Icon';
 import { Button, Copy, IconButton, Intro, Page, Panel, Tap } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 
 const lessons = [
   { id: 'split-step', title: 'Find your split-step', area: 'FIRST MOVEMENT', brief: 'Time a small landing before you push towards the shuttle.',
@@ -13,6 +13,8 @@ const lessons = [
 ] as const;
 
 export function FootworkGuides({ id }: { id?: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   const lesson = lessons.find((item) => item.id === id);
   if (lesson) {
     return (
@@ -52,9 +54,9 @@ export function FootworkGuides({ id }: { id?: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   section: { gap: 10 },
   lesson: { flexDirection: 'row', alignItems: 'center', padding: 15, gap: 12, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper },
   flex: { flex: 1, gap: 4 },
   step: { flexDirection: 'row', gap: 10 },
-});
+}));

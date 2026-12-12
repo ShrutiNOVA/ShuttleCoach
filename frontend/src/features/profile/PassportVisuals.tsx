@@ -3,7 +3,7 @@ import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Copy, Tap } from '@/components/journal/Primitives';
-import { colors, layout } from '@/components/journal/tokens';
+import { useColors, createThemeStyles, layout } from '@/components/journal/tokens';
 import { useJourneyMotion } from '@/features/learning/useJourneyMotion';
 import { avatarInitials, type Identity } from './identity';
 import type { Achievement, AchievementMark, Category } from './achievements';
@@ -23,10 +23,11 @@ const marks = {
   close: 'm6 6 12 12M18 6 6 18',
 } as const;
 
-export function PassportIcon({ mark, color = colors.spruce, size = 21 }: {
+export function PassportIcon({ mark, color, size = 21 }: {
   mark: keyof typeof marks; color?: string; size?: number;
 }) {
-  return <Svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color}
+  const colors = useColors();
+  return <Svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color ?? colors.spruce}
     strokeWidth={1.65} strokeLinecap="round" strokeLinejoin="round">
     <Path d={marks[mark]} />
     {mark === 'clock' && <Circle cx={12} cy={12} r={9} />}
@@ -35,10 +36,12 @@ export function PassportIcon({ mark, color = colors.spruce, size = 21 }: {
 }
 
 export function ProfileAvatar({ identity, compact = false }: { identity: Identity; compact?: boolean }) {
+  const colors = useColors();
+  const styles = useStyles();
   const initials = identity.avatar === 'Initials' ? avatarInitials(identity.name) : '';
   const mark = identity.avatar === 'Court' ? 'court' : identity.avatar === 'Racket' ? 'racket' : 'shuttle';
   return <View aria-hidden style={[styles.avatar, compact && styles.avatarSmall, identity.avatar === 'Court' && styles.avatarMint]}>
-    {initials ? <Copy variant={compact ? 'small' : 'section'} style={styles.initials}>{initials}</Copy>
+    {initials ? <Copy variant={compact ? 'small' : 'section'} style={styles.initials} color={colors.onAccent}>{initials}</Copy>
       : <PassportIcon mark={mark} color={colors.live} size={compact ? 23 : 38} />}
   </View>;
 }
@@ -53,6 +56,7 @@ const palettes: Record<Category, { outer: string; inset: string; rim: string; sh
 export function BadgeArt({ category, mark, state, size = 64 }: {
   category: Category; mark: AchievementMark; state: Achievement['state']; size?: number;
 }) {
+  const colors = useColors();
   const { shape, outer, inset, rim } = palettes[category];
   const muted = state === 'locked' || state === 'unavailable';
   const underway = state === 'in-progress';
@@ -69,6 +73,7 @@ export function BadgeArt({ category, mark, state, size = 64 }: {
 }
 
 export function ProgressMeter({ label, value, max, dark = false }: { label: string; value: number; max: number; dark?: boolean }) {
+  const styles = useStyles();
   return (
     <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max, now: value }}
       style={[styles.track, dark && styles.trackDark]}>
@@ -78,6 +83,8 @@ export function ProgressMeter({ label, value, max, dark = false }: { label: stri
 }
 
 export function PassportSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const colors = useColors();
+  const styles = useStyles();
   const reduced = useJourneyMotion();
   const [entry] = useState(() => new Animated.Value(reduced ? 1 : 0));
   useEffect(() => {
@@ -108,22 +115,22 @@ export function PassportSheet({ title, onClose, children }: { title: string; onC
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   avatar: { width: 76, height: 76, borderRadius: 23, backgroundColor: colors.accent,
     borderWidth: 2, borderColor: '#DDF99B', alignItems: 'center', justifyContent: 'center' },
   avatarSmall: { width: 41, height: 41, borderRadius: 13 },
   avatarMint: { backgroundColor: colors.selected, borderColor: '#D3F3E5' },
   initials: { fontWeight: '800' },
-  track: { height: 6, borderRadius: 4, backgroundColor: '#DBEAE2', overflow: 'hidden' },
+  track: { height: 6, borderRadius: 4, backgroundColor: colors.isDark ? colors.paper : '#DBEAE2', overflow: 'hidden' },
   trackDark: { backgroundColor: '#245760' },
   fill: { height: '100%', borderRadius: 4, backgroundColor: colors.brand },
   fillDark: { backgroundColor: colors.accent },
   modal: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 12, paddingBottom: 10 },
   scrim: { backgroundColor: 'rgba(5,31,36,0.54)' },
   sheet: { maxHeight: '92%', width: '100%', maxWidth: layout.max, alignSelf: 'center', borderRadius: 26, overflow: 'hidden',
-    backgroundColor: '#F4FBF7', borderWidth: 1, borderColor: colors.paper },
+    backgroundColor: colors.isDark ? colors.paper : '#F4FBF7', borderWidth: 1, borderColor: colors.paper },
   sheetContent: { padding: 16, gap: 12 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   title: { flexShrink: 1 },
   close: { width: 48, alignItems: 'center', borderRadius: 14, backgroundColor: colors.paper },
-});
+}));

@@ -4,7 +4,7 @@ import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 
 import Svg, { Path } from 'react-native-svg';
 import type { getPracticeActivity } from '@/features/practice/activity';
 import { Copy, Panel } from './Primitives';
-import { colors } from './tokens';
+import { useColors, createThemeStyles } from './tokens';
 
 type Props = Pick<ReturnType<typeof getPracticeActivity>, 'week' | 'streak'> & {
   reduceMotion: boolean;
@@ -14,6 +14,7 @@ const shortDay = new Intl.DateTimeFormat('en', { weekday: 'short' });
 const fullDate = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' });
 
 function Flame() {
+  const colors = useColors();
   return (
     <Svg width={21} height={23} viewBox="0 0 24 26" aria-hidden>
       <Path fill={colors.streakFlame} d="M12.1 1.1c1.5 4.3-3.9 6.7-3.9 11.2-1.1-.7-1.7-1.9-1.6-3.5C3.5 12 2.4 14.6 2.8 18a9.2 9.2 0 0 0 18.4-1c0-4.8-3.2-8.4-5.8-10.5.9 4.9-2 5.2-2 5.2 1.3-4.5-.3-8.8-1.3-10.6Z" />
@@ -23,6 +24,8 @@ function Flame() {
 }
 
 export function PracticeStreak({ week, streak, reduceMotion }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   const [systemReduced, setSystemReduced] = useState(true);
   const [flicker] = useState(() => new Animated.Value(0));
   const hasPractice = week.some((day) => day.practiced);
@@ -88,7 +91,7 @@ export function PracticeStreak({ week, streak, reduceMotion }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   card: { backgroundColor: colors.streakCard, borderColor: colors.streakLine, paddingHorizontal: 12, paddingVertical: 13, gap: 9 },
   row: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },
   week: { flex: 1, flexDirection: 'row', gap: 2 },
@@ -101,4 +104,4 @@ const styles = StyleSheet.create({
   total: { minWidth: 58, maxWidth: '25%', paddingLeft: 8, borderLeftWidth: 1, borderColor: colors.streakLine, justifyContent: 'center', alignItems: 'center' },
   count: { fontSize: 28, lineHeight: 32, fontVariant: ['tabular-nums'], textAlign: 'center' },
   totalLabel: { fontSize: 11, lineHeight: 14, textAlign: 'center' },
-});
+}));

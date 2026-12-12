@@ -11,7 +11,7 @@ import { Live } from '@/features/practice/Live';
 import { initialPlan, makeCues, movementName, targetName, type PracticePlan, type SessionRecord } from '@/features/practice/model';
 import { Setup, setupStepCount } from '@/features/practice/Setup';
 
-import { colors } from '@/components/journal/tokens';
+import { useColors } from '@/components/journal/tokens';
 import { Button, Copy, IconButton, Intro, Page, Panel } from '@/components/journal/Primitives';
 import { Debrief } from '@/features/practice/debrief/Debrief';
 
@@ -40,6 +40,7 @@ function GuidedPractice({ id }: { id: string }) {
 }
 
 function PracticeFlow({ seed, guided }: { seed: PracticePlan; guided?: Lesson }) {
+  const colors = useColors();
   const navigation = useNavigation();
   const { preferences, saveRecord } = useJournal();
   const [step, setStep] = useState(1);

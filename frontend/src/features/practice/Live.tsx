@@ -1,7 +1,7 @@
 import { Modal, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Button, Copy, IconButton, Page } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { phaseSeconds, type LiveSession } from './clock';
 import { movementName, targetName } from './model';
 import { useJournal } from './JournalContext';
@@ -10,6 +10,8 @@ import { LiveCourt } from './LiveCourt';
 const circumference = 2 * Math.PI * 48;
 
 function Readout({ session, color }: { session: LiveSession; color: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   const seconds = Math.ceil(session.remainingMs / 1000);
   const ratio = Math.max(0, Math.min(1, seconds / Math.max(1, phaseSeconds(session))));
   return (
@@ -22,7 +24,7 @@ function Readout({ session, color }: { session: LiveSession; color: string }) {
             transform="rotate(-90 55 55)" strokeLinecap="round" />
         </Svg>
       </View>
-      <Copy variant="timer" color={colors.canvas}>{String(seconds).padStart(2, '0')}</Copy>
+      <Copy variant="timer" color={colors.onDark}>{String(seconds).padStart(2, '0')}</Copy>
       <Copy variant="label" color={colors.liveMuted}>SECONDS</Copy>
     </View>
   );
@@ -41,6 +43,8 @@ type LiveProps = {
 };
 
 export function Live({ session, muted, onMute, onPause, onStopRequest, onStop, confirmation, onDismiss, reduced }: LiveProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const { preferences } = useJournal();
   const ready = session.phase === 'ready';
   const recovery = session.phase === 'recovery';
@@ -65,7 +69,7 @@ export function Live({ session, muted, onMute, onPause, onStopRequest, onStop, c
           <IconButton dark label={muted ? 'Enable session audio' : 'Mute session audio'} icon={muted ? 'muted' : 'sound'} onPress={onMute} />
         </View>
         <View style={styles.instruction}>
-          <Copy variant="title" color={colors.canvas} heading style={styles.center}>{title}</Copy>
+          <Copy variant="title" color={colors.onDark} heading style={styles.center}>{title}</Copy>
           <Copy variant="card" color={accent} style={styles.center}>
             {ready ? 'Start at centre base 0' : recovery ? 'Reset your stance and breathe' : instruction.shot}
           </Copy>
@@ -94,7 +98,7 @@ export function Live({ session, muted, onMute, onPause, onStopRequest, onStop, c
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   phase: { gap: 3, flex: 1 },
   instruction: { alignItems: 'center', gap: 3 },
@@ -104,4 +108,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrim: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20, backgroundColor: colors.scrim },
   dialog: { backgroundColor: colors.paper, padding: 20, borderRadius: 18, gap: 10, width: '100%', maxWidth: 420 },
-});
+}));

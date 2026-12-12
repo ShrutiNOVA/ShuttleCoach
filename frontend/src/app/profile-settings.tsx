@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Button, Chips, Copy, IconButton, Intro } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { GlassSurface, JournalCanvas, journalLayout } from '@/features/history/JournalSurfaces';
 import { useJournal } from '@/features/practice/JournalContext';
 
 function PreferenceSwitch({ title, detail, value, onChange, disabled }: {
   title: string; detail: string; value: boolean; onChange: (value: boolean) => void; disabled?: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <View style={styles.copy}><Copy variant="card">{title}</Copy><Copy variant="small" color={colors.muted}>{detail}</Copy></View>
@@ -21,6 +23,7 @@ function PreferenceSwitch({ title, detail, value, onChange, disabled }: {
 }
 
 export default function ProfileSettings() {
+  const colors = useColors();
   const { preferences, loaded, setPreference, storageError, retryStorage } = useJournal();
   return (
     <JournalCanvas>
@@ -46,6 +49,7 @@ export default function ProfileSettings() {
           </GlassSurface>
           <GlassSurface style={journalLayout.stack}>
             <Copy variant="section" heading>Display</Copy>
+            <PreferenceSwitch title="Dark theme" detail="Use darker backgrounds throughout ShuttleCoach." value={preferences.darkTheme} onChange={(value) => setPreference('darkTheme', value)} />
             <PreferenceSwitch title="High-contrast court lines" detail="Brighten court markings." value={preferences.highContrast} onChange={(v) => setPreference('highContrast', v)} />
             <PreferenceSwitch title="Reduce motion" detail="Skip animated setup transitions." value={preferences.reduceMotion} onChange={(v) => setPreference('reduceMotion', v)} />
           </GlassSurface>
@@ -61,8 +65,8 @@ export default function ProfileSettings() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   row: { flexDirection: 'row', minHeight: 48, alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   copy: { flex: 1, gap: 2 },
   switchTarget: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-});
+}));

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button, Copy, Tap } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { Icon, type IconName } from '@/components/journal/Icon';
 import { useJournal } from '@/features/practice/JournalContext';
 import { Debrief } from '@/features/practice/debrief/Debrief';
@@ -12,6 +12,8 @@ import { GlassSurface, JournalCanvas, JournalSession, JourneyHeader, journalLayo
 import { dayKey, durationLabel, groupEntries, overview, sortRecords, type Period } from '@/features/history/calendar';
 
 export default function HistoryScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { session, from } = useLocalSearchParams<{ session?: string; from?: 'journal' | 'log' }>();
   const { records, loaded, storageError, retryStorage, preferences } = useJournal();
   const active = records.find(({ id }) => id === session);
@@ -54,6 +56,8 @@ export default function HistoryScreen() {
 }
 
 function JournalOverview({ reduced: preferenceReduced }: { reduced: boolean }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [systemReduced, setSystemReduced] = useState(true);
   const reduced = preferenceReduced || systemReduced;
   useEffect(() => {
@@ -142,6 +146,8 @@ function JournalOverview({ reduced: preferenceReduced }: { reduced: boolean }) {
 }
 
 function Metric({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <GlassSurface style={styles.metric}>
       <Icon name={icon} size={17} color={colors.spruce} />
@@ -152,6 +158,8 @@ function Metric({ icon, label, value }: { icon: IconName; label: string; value: 
 }
 
 function Observation({ stats, previous }: { stats: ReturnType<typeof overview>['stats']; previous?: number }) {
+  const colors = useColors();
+  const styles = useStyles();
   const sessionText = `${stats.sessions} ${stats.sessions === 1 ? 'session' : 'sessions'}`;
   const dayText = `${stats.days} training ${stats.days === 1 ? 'day' : 'days'}`;
   const change = previous ? stats.sessions - previous : 0;
@@ -161,7 +169,7 @@ function Observation({ stats, previous }: { stats: ReturnType<typeof overview>['
         <Icon name="shuttle" size={19} color={colors.accent} />
         <Copy variant="label" color={colors.accent}>YOUR TRAINING JOURNEY</Copy>
       </View>
-      <Copy variant="card" color={colors.paper}>
+      <Copy variant="card" color={colors.onDark}>
         {stats.days ? `${dayText}. ${sessionText} logged.` : `${sessionText} logged.`}
       </Copy>
       <Copy variant="small" color={colors.liveMuted}>
@@ -175,6 +183,7 @@ function Observation({ stats, previous }: { stats: ReturnType<typeof overview>['
 }
 
 function Skeleton() {
+  const styles = useStyles();
   return (
     <View accessibilityLabel="Loading sessions" accessibilityState={{ busy: true }} style={journalLayout.stack}>
       <GlassSurface style={styles.skeletonChart}><View style={styles.skeletonLine} /></GlassSurface>
@@ -185,7 +194,7 @@ function Skeleton() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   rangeGroup: { gap: 1 },
   dates: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   periodArrow: { minWidth: 48, alignItems: 'center', borderRadius: 12, transform: [{ rotate: '180deg' }] },
@@ -201,4 +210,4 @@ const styles = StyleSheet.create({
   link: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 10, paddingHorizontal: 5 },
   skeletonChart: { height: 180 },
   skeletonLine: { backgroundColor: colors.line, width: '55%', minHeight: 12, borderRadius: 8 },
-});
+}));

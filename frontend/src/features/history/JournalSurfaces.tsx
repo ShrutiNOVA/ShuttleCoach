@@ -6,15 +6,17 @@ import { StatusBar } from 'expo-status-bar';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Copy, Tap } from '@/components/journal/Primitives';
 import { Icon } from '@/components/journal/Icon';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { clockText, practiceName, type SessionRecord } from '../practice/model';
 import { knownCount } from './calendar';
 
 export function JournalCanvas({ children, withTabs = false }: { children: ReactNode; withTabs?: boolean }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <SafeAreaView edges={withTabs ? ['top'] : ['top', 'bottom']} style={styles.canvas}>
-      <StatusBar style="dark" />
-      <LinearGradient pointerEvents="none" colors={['#D4F0E3', '#EEF9F6', '#F5FAF7']}
+      <StatusBar style={colors.isDark ? 'light' : 'dark'} />
+      <LinearGradient pointerEvents="none" colors={colors.isDark ? [colors.selected, colors.canvas, colors.canvas] : ['#D4F0E3', '#EEF9F6', '#F5FAF7']}
         start={{ x: 1, y: 0 }} end={{ x: 0.28, y: 0.78 }} style={StyleSheet.absoluteFill} />
       {children}
     </SafeAreaView>
@@ -22,10 +24,13 @@ export function JournalCanvas({ children, withTabs = false }: { children: ReactN
 }
 
 export function GlassSurface({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const styles = useStyles();
   return <View style={[styles.glass, style]}>{children}</View>;
 }
 
 export function JourneyHeader() {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.header}>
       <Copy variant="label" color={colors.spruce} style={styles.eyebrow}>YOUR COURT JOURNAL</Copy>
@@ -36,6 +41,8 @@ export function JourneyHeader() {
 }
 
 export function CourtThumbnail() {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.thumbnail} aria-hidden>
       <Svg width={27} height={36} viewBox="0 0 28 38" aria-hidden>
@@ -43,7 +50,7 @@ export function CourtThumbnail() {
         <Rect x={4} y={4} width={20} height={30} rx={1} fill={colors.courtFar} />
         <Path d="M4 4h20v30H4zM7 4v30M21 4v30M4 14h20M4 24h20M14 4v10M14 24v10"
           stroke={colors.courtLine} strokeWidth={0.8} fill="none" />
-        <Path d="M2 19h24" stroke={colors.paper} strokeWidth={1.25} />
+        <Path d="M2 19h24" stroke={colors.onDark} strokeWidth={1.25} />
         <Circle cx="14" cy="27" r="1.8" fill={colors.accent} />
       </Svg>
     </View>
@@ -51,6 +58,8 @@ export function CourtThumbnail() {
 }
 
 export function JournalSession({ record, onPress }: { record: SessionRecord; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   const name = practiceName(record.plan);
   const reps = knownCount(record.timedReps);
   const seconds = knownCount(record.seconds);
@@ -80,14 +89,14 @@ export const journalLayout = StyleSheet.create({
   group: { marginTop: 8, marginBottom: 2 },
 });
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   canvas: { flex: 1, backgroundColor: colors.canvas },
   header: { gap: 8, paddingTop: 6, paddingBottom: 6 },
   eyebrow: { letterSpacing: 2.6 },
-  glass: { borderRadius: 22, borderColor: 'rgba(255,255,255,0.95)', borderWidth: 1, backgroundColor: 'rgba(255,255,255,0.72)', padding: 14 },
-  thumbnail: { backgroundColor: '#DCF0E6', borderRadius: 11, width: 44, height: 50, alignItems: 'center', justifyContent: 'center' },
-  session: { flexDirection: 'row', alignItems: 'center', borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.78)',
+  glass: { borderRadius: 22, borderColor: colors.isDark ? colors.line : 'rgba(255,255,255,0.95)', borderWidth: 1, backgroundColor: colors.isDark ? colors.paper : 'rgba(255,255,255,0.72)', padding: 14 },
+  thumbnail: { backgroundColor: colors.isDark ? colors.paper : '#DCF0E6', borderRadius: 11, width: 44, height: 50, alignItems: 'center', justifyContent: 'center' },
+  session: { flexDirection: 'row', alignItems: 'center', borderRadius: 17, backgroundColor: colors.isDark ? colors.paper : 'rgba(255,255,255,0.78)',
     paddingHorizontal: 10, paddingVertical: 9, gap: 9 },
   sessionText: { flex: 1, gap: 1 },
   number: { fontVariant: ['tabular-nums'] },
-});
+}));

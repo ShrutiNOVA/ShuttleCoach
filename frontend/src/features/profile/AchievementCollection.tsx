@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GlassSurface, journalLayout } from '@/features/history/JournalSurfaces';
 import { Copy, Tap } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { Icon } from '@/components/journal/Icon';
 import { BadgeArt, PassportSheet, ProgressMeter } from './PassportVisuals';
 import type { Achievement } from './achievements';
@@ -15,6 +15,8 @@ const progressText = ({ value, target }: Achievement) => value === undefined ? '
 const accessibleLabel = (badge: Achievement) => `${badge.title}, ${stateLabels[badge.state]}, ${progressText(badge)}`;
 
 function BadgeDetails({ badge, close }: { badge: Achievement; close: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <PassportSheet title={badge.title} onClose={close}>
       <View style={styles.detailArt}><BadgeArt category={badge.category} mark={badge.mark} state={badge.state} size={112} /></View>
@@ -27,6 +29,8 @@ function BadgeDetails({ badge, close }: { badge: Achievement; close: () => void 
 }
 
 export function BadgePreview({ badges, viewAll }: { badges: readonly Achievement[]; viewAll: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [selected, select] = useState<Achievement>();
   const rank = { unlocked: 0, 'in-progress': 1, locked: 2, unavailable: 3 };
   const preview = [...badges].sort((a, b) => rank[a.state] - rank[b.state]).slice(0, 3);
@@ -55,6 +59,8 @@ export function BadgePreview({ badges, viewAll }: { badges: readonly Achievement
 }
 
 export function AchievementCollection({ badges }: { badges: readonly Achievement[] }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [selected, select] = useState<Achievement>();
   const unlocked = badges.filter(({ state }) => state === 'unlocked').length;
   const available = badges.every(({ value }) => value !== undefined);
@@ -93,13 +99,13 @@ export function AchievementCollection({ badges }: { badges: readonly Achievement
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   action: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 4, borderRadius: 11 },
   detailArt: { alignItems: 'center', paddingVertical: 8 },
   preview: { flexDirection: 'row', alignItems: 'stretch', gap: 4, paddingHorizontal: 7, paddingVertical: 9 },
   previewBadge: { flex: 1, minWidth: 0, borderRadius: 10, alignItems: 'center', justifyContent: 'flex-start', gap: 3, paddingVertical: 4 },
   name: { textAlign: 'center', fontWeight: '700' },
   caption: { textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 10, alignItems: 'center', borderRadius: 16, padding: 12, backgroundColor: 'rgba(255,255,255,0.76)' },
+  row: { flexDirection: 'row', gap: 10, alignItems: 'center', borderRadius: 16, padding: 12, backgroundColor: colors.isDark ? colors.paper : 'rgba(255,255,255,0.76)' },
   description: { flex: 1, gap: 4 },
-});
+}));

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Copy, Tap } from '@/components/journal/Primitives';
 import { Icon } from '@/components/journal/Icon';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { durationLabel, periods, rangeLabel, type Period, type overview } from './calendar';
 import { GlassSurface, journalLayout } from './JournalSurfaces';
 
@@ -11,6 +11,8 @@ type Overview = ReturnType<typeof overview>;
 export function PeriodSelector({ period, onChange, reduced }: {
   period: Period; onChange: (period: Period) => void; reduced: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [width, setWidth] = useState(0);
   const index = periods.indexOf(period);
   const [position] = useState(() => new Animated.Value(index));
@@ -51,6 +53,8 @@ export function ActivityChart({ period, data, epoch, reduced, selected, onSelect
   period: Period; data: Overview; epoch: number; reduced: boolean; selected: number | null;
   onSelect: (index: number) => void; onOpen: (index: number) => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [progress] = useState(() => new Animated.Value(reduced ? 1 : 0));
   const { fontScale } = useWindowDimensions();
   const [chartWidth, setChartWidth] = useState(0);
@@ -137,8 +141,8 @@ export function ActivityChart({ period, data, epoch, reduced, selected, onSelect
   );
 }
 
-const styles = StyleSheet.create({
-  segment: { flexDirection: 'row', padding: 4, borderRadius: 18, backgroundColor: '#D9EEE6' },
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
+  segment: { flexDirection: 'row', padding: 4, borderRadius: 18, backgroundColor: colors.isDark ? colors.paper : '#D9EEE6' },
   indicator: { position: 'absolute', top: 4, bottom: 4, left: 4, backgroundColor: colors.paper, borderRadius: 14,
     boxShadow: '0px 2px 6px rgba(7, 50, 57, 0.10)' },
   segmentFallback: { backgroundColor: colors.paper },
@@ -152,11 +156,11 @@ const styles = StyleSheet.create({
   bars: { flexGrow: 1, alignItems: 'stretch' },
   bar: { flexGrow: 1, flexBasis: 0, alignItems: 'center', justifyContent: 'space-between', gap: 7,
     paddingTop: 5, paddingBottom: 5, borderRadius: 14 },
-  selectedBar: { backgroundColor: '#DEEFE7', borderColor: '#8BC3AD' },
-  track: { width: '74%', maxWidth: 40, height: 104, borderRadius: 22, backgroundColor: '#E1ECE7',
+  selectedBar: { backgroundColor: colors.isDark ? colors.paper : '#DEEFE7', borderColor: '#8BC3AD' },
+  track: { width: '74%', maxWidth: 40, height: 104, borderRadius: 22, backgroundColor: colors.isDark ? colors.paper : '#E1ECE7',
     justifyContent: 'flex-end', overflow: 'hidden' },
   fill: { width: '100%', borderRadius: 22, transformOrigin: 'bottom' },
   center: { textAlign: 'center' },
-  selection: { padding: 10, borderRadius: 12, backgroundColor: '#E6F4EB', gap: 2 },
+  selection: { padding: 10, borderRadius: 12, backgroundColor: colors.isDark ? colors.paper : '#E6F4EB', gap: 2 },
   open: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 6, alignSelf: 'flex-start', borderRadius: 9 },
-});
+}));

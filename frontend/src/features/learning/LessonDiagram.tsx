@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Ellipse, Line, Path, Rect } from 'react-native-svg';
 import { Chips, Copy } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import type { Demonstration } from './curriculum';
 
 const courtModes = ['Singles', 'Doubles'] as const;
 const movementModes = ['Ready', 'Push right'] as const;
 
 export function LessonDiagram({ kind }: { kind: Demonstration }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [court, setCourt] = useState<typeof courtModes[number]>('Singles');
   const [movement, setMovement] = useState<typeof movementModes[number]>('Ready');
   if (kind === 'court') {
@@ -21,7 +23,7 @@ export function LessonDiagram({ kind }: { kind: Demonstration }) {
               fill="none" stroke={colors.courtLine} strokeWidth={1} />
             <Path d={court === 'Singles' ? 'M22 29h192M22 99h192' : 'M22 18h192M22 110h192'}
               fill="none" stroke={colors.accent} strokeWidth={3} strokeLinecap="round" />
-            <Line x1={118} y1={11} x2={118} y2={117} stroke={colors.paper} strokeWidth={3} />
+            <Line x1={118} y1={11} x2={118} y2={117} stroke={colors.onDark} strokeWidth={3} />
           </Svg>
         </View>
         <Chips options={courtModes} value={court} label="Court diagram" format={(value) => value} onChange={setCourt} />
@@ -67,7 +69,7 @@ export function LessonDiagram({ kind }: { kind: Demonstration }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   group: { gap: 6 },
-  diagram: { borderRadius: 14, backgroundColor: '#E1F3E8', overflow: 'hidden' },
-});
+  diagram: { borderRadius: 14, backgroundColor: colors.isDark ? colors.paper : '#E1F3E8', overflow: 'hidden' },
+}));

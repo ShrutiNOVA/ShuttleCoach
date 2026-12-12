@@ -6,7 +6,7 @@ const key = 'shuttlecoach:journal:v1';
 
 const defaults = {
   cadence: true, voice: true, haptics: true, reduceMotion: false, highContrast: false,
-  goal: 5, perspective: 'player' as 'player' | 'coach',
+  darkTheme: false, goal: 5, perspective: 'player' as 'player' | 'coach',
 };
 
 type Preferences = typeof defaults;

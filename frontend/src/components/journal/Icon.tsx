@@ -1,5 +1,5 @@
 import Svg, { Path, Circle } from 'react-native-svg';
-import { colors } from './tokens';
+import { useColors } from './tokens';
 
 const paths = {
   home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
@@ -23,9 +23,10 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; size?: number; color?: string }) {
+export function Icon({ name, size = 22, color }: { name: IconName; size?: number; color?: string }) {
+  const colors = useColors();
   return (
-    <Svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.65} strokeLinecap="round" strokeLinejoin="round">
+    <Svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color ?? colors.ink} strokeWidth={1.65} strokeLinecap="round" strokeLinejoin="round">
       {name === 'profile' && <Circle cx="12" cy="7" r="4" />}
       {name === 'clock' && <Circle cx="12" cy="12" r="9" />}
       <Path d={paths[name]} />

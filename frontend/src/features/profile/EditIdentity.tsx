@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Button, Chips, Copy, Tap } from '@/components/journal/Primitives';
-import { colors, type } from '@/components/journal/tokens';
+import { useColors, createThemeStyles, type } from '@/components/journal/tokens';
 import { avatars, experiences, hands, validName, type Identity } from './identity';
 import { PassportSheet, ProfileAvatar } from './PassportVisuals';
 
 export function EditIdentity({ identity, close, save, error }: {
   identity: Identity; close: () => void; save: (identity: Identity) => Promise<boolean | undefined>; error: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [draft, setDraft] = useState(identity);
   const [saving, setSaving] = useState(false);
   const valid = validName(draft.name);
@@ -53,7 +55,7 @@ export function EditIdentity({ identity, close, save, error }: {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   input: { ...type.body, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 13,
     minHeight: 52, paddingHorizontal: 12, paddingVertical: 8, color: colors.ink },
   avatars: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
@@ -62,4 +64,4 @@ const styles = StyleSheet.create({
   avatarText: { textAlign: 'center' },
   actions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   action: { flex: 1 },
-});
+}));

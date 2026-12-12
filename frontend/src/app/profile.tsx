@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { Button, Copy, Tap } from '@/components/journal/Primitives';
 import { Icon } from '@/components/journal/Icon';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { durationLabel } from '@/features/history/calendar';
 import { GlassSurface, JournalCanvas, journalLayout } from '@/features/history/JournalSurfaces';
 import { worlds } from '@/features/learning/curriculum';
@@ -25,6 +25,8 @@ const settings = () => router.push('/profile-settings');
 const train = () => router.push('/training-hub');
 
 export default function ProfileScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const local = usePassport();
   const data = usePassportProgress();
   const { passport, loaded, error, acknowledge } = local;
@@ -106,6 +108,8 @@ export default function ProfileScreen() {
 }
 
 function IdentityCard({ identity, editable, learning, openEdit }: { identity: Identity; editable: boolean; learning?: string; openEdit: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.identity}>
       <LinearGradient colors={['#0B4147', colors.live, '#0D4F48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
@@ -119,7 +123,7 @@ function IdentityCard({ identity, editable, learning, openEdit }: { identity: Id
         <ProfileAvatar identity={identity} />
         <View style={styles.identityCopy}>
           <Copy variant="label" color={colors.accent} style={styles.eyebrow}>ATHLETE PASSPORT</Copy>
-          <Copy variant="section" heading color={colors.paper} style={styles.name}>{identity.name || 'Your athlete profile'}</Copy>
+          <Copy variant="section" heading color={colors.onDark} style={styles.name}>{identity.name || 'Your athlete profile'}</Copy>
           <Copy variant="small" color={colors.liveMuted}>{identity.experience ? `${identity.experience} · Self-reported` : 'Badminton learner'}</Copy>
         </View>
       </View>
@@ -133,6 +137,8 @@ function IdentityCard({ identity, editable, learning, openEdit }: { identity: Id
 }
 
 function TrainingStats({ training }: { training: ReturnType<typeof usePassportProgress>['training']['lifetime'] }) {
+  const colors = useColors();
+  const styles = useStyles();
   if (!training.sessions) {
     return (
       <GlassSurface style={journalLayout.stack}>
@@ -166,6 +172,8 @@ function TrainingStats({ training }: { training: ReturnType<typeof usePassportPr
 }
 
 function LearningPassport({ ready, data }: { ready: boolean; data: ReturnType<typeof usePassportProgress> }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { journey, learning } = data;
   return (
     <View style={journalLayout.stack}>
@@ -195,6 +203,8 @@ function LearningPassport({ ready, data }: { ready: boolean; data: ReturnType<ty
 }
 
 function CompanionCorner() {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <GlassSurface style={styles.companion}>
       <View style={styles.companionArt}><PassportIcon mark="shuttle" size={29} /><View style={styles.companionStripe} /></View>
@@ -207,11 +217,11 @@ function CompanionCorner() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   page: { gap: 20 },
   flex: { flex: 1 },
   eyebrow: { letterSpacing: 1.6 },
-  gear: { width: 48, alignItems: 'center', borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.84)' },
+  gear: { width: 48, alignItems: 'center', borderRadius: 15, backgroundColor: colors.isDark ? colors.paper : 'rgba(255,255,255,0.84)' },
   identity: { borderRadius: 25, padding: 16, gap: 16, overflow: 'hidden', backgroundColor: colors.live },
   courtArt: { position: 'absolute', right: -51, top: 7, opacity: 0.48 },
   identityRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -224,9 +234,9 @@ const styles = StyleSheet.create({
   number: { fontVariant: ['tabular-nums'], fontWeight: '800', fontSize: 26, lineHeight: 30 },
   learning: { gap: 10 },
   learningMain: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  landmark: { width: '29%', aspectRatio: 1, borderRadius: 15, backgroundColor: '#E5F4EB' },
-  celebration: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13, borderRadius: 15, backgroundColor: '#DDF5AD' },
+  landmark: { width: '29%', aspectRatio: 1, borderRadius: 15, backgroundColor: colors.isDark ? colors.paper : '#E5F4EB' },
+  celebration: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13, borderRadius: 15, backgroundColor: colors.isDark ? colors.paper : '#DDF5AD' },
   companion: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  companionArt: { width: 55, height: 55, borderRadius: 17, backgroundColor: '#DAF2E7', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
+  companionArt: { width: 55, height: 55, borderRadius: 17, backgroundColor: colors.isDark ? colors.paper : '#DAF2E7', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
   companionStripe: { width: 30, height: 2, backgroundColor: '#91CDB0', position: 'absolute', bottom: 8 },
-});
+}));

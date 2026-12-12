@@ -3,7 +3,7 @@ import { SectionList, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button, Chips, Copy, IconButton, Tap } from '@/components/journal/Primitives';
 import { Icon } from '@/components/journal/Icon';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { useJournal } from '@/features/practice/JournalContext';
 import { legacyLevels, type SessionRecord } from '@/features/practice/model';
 import { usePracticeDay } from '@/hooks/use-practice-day';
@@ -16,6 +16,8 @@ const levels = { All: 'All levels', ...legacyLevels };
 type DateOption = typeof dateOptions[number] | 'Selected dates';
 
 export default function TrainingLog() {
+  const colors = useColors();
+  const styles = useStyles();
   const { start, end } = useLocalSearchParams<{ start?: string; end?: string }>();
   const custom = useMemo(() => {
     const first = parseDay(start);
@@ -98,7 +100,7 @@ export default function TrainingLog() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   list: { flex: 1 },
   header: { gap: 14 },
   title: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -108,4 +110,4 @@ const styles = StyleSheet.create({
   previous: { transform: [{ rotate: '180deg' }] },
   group: { marginTop: 10, marginBottom: 6 },
   item: { marginBottom: 6 },
-});
+}));

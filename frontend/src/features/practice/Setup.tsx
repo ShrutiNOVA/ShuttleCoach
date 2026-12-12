@@ -4,7 +4,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { SelectionCourt } from '@/components/journal/SelectionCourt';
 import { Icon } from '@/components/journal/Icon';
 import { Button, Chips, Copy, IconButton, Intro, Page, Panel, Tap } from '@/components/journal/Primitives';
-import { colors, layout, type } from '@/components/journal/tokens';
+import { useColors, createThemeStyles, layout, type } from '@/components/journal/tokens';
 import { availableShots, clockText, destinations, duration, movementName, targetName, targets, type PracticePlan } from './model';
 import { useJournal } from './JournalContext';
 import { selectionHaptic } from './audio';
@@ -22,6 +22,8 @@ export const setupStepCount = headers.length;
 function Choice({ label, detail, selected, onPress, image }: {
   label: string; detail: string; selected: boolean; onPress: () => void; image: ReactNode;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Tap selected={selected} onPress={onPress} style={[styles.choice, selected && styles.choiceSelected]}>
       <View style={styles.choiceImage}>{image}</View>
@@ -34,6 +36,7 @@ function Choice({ label, detail, selected, onPress, image }: {
 }
 
 function StageEntry({ reduced, children }: { reduced: boolean; children: ReactNode }) {
+  const styles = useStyles();
   const [entrance] = useState(() => new Animated.Value(reduced ? 1 : 0));
   useEffect(() => {
     if (reduced) {
@@ -57,6 +60,8 @@ function StageEntry({ reduced, children }: { reduced: boolean; children: ReactNo
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   return <View style={styles.detailRow}><Copy variant="small" color={colors.muted}>{label}</Copy><Copy variant="button" style={styles.detailValue}>{value}</Copy></View>;
 }
 
@@ -66,6 +71,8 @@ type SetupProps = {
 };
 
 export function Setup({ step, plan, onChange, onNext, onBack, muted, onMute, reduced }: SetupProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const { preferences } = useJournal();
   const header = headers[step - 1];
   const playerStep = step === 1;
@@ -162,7 +169,7 @@ export function Setup({ step, plan, onChange, onNext, onBack, muted, onMute, red
             <View style={styles.estimate}>
               <Copy variant="label" color={colors.liveMuted}>ESTIMATED SESSION</Copy>
               <Copy variant="title" color={colors.accent} style={styles.tabular}>{clockText(duration(plan))}</Copy>
-              <Copy variant="small" color={colors.canvas}>{plan.reps * plan.active}s active · {(plan.reps - 1) * plan.rest}s recovery · {plan.ready}s ready</Copy>
+              <Copy variant="small" color={colors.onDark}>{plan.reps * plan.active}s active · {(plan.reps - 1) * plan.rest}s recovery · {plan.ready}s ready</Copy>
             </View>
             <Panel>
               <DetailRow label="Repetitions" value={String(plan.reps)} />
@@ -177,7 +184,7 @@ export function Setup({ step, plan, onChange, onNext, onBack, muted, onMute, red
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   segments: { flexDirection: 'row', gap: 5 },
   segment: { height: 4, borderRadius: 4, flex: 1, backgroundColor: colors.line },
@@ -199,4 +206,4 @@ const styles = StyleSheet.create({
   estimate: { backgroundColor: colors.live, padding: 18, borderRadius: 16, gap: 3 },
   detailRow: { flexDirection: 'row', gap: 14, justifyContent: 'space-between', alignItems: 'baseline' },
   detailValue: { flex: 1, textAlign: 'right', ...type.small },
-});
+}));

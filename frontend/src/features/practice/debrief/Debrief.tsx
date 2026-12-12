@@ -4,7 +4,7 @@ import { AccessibilityInfo, StyleSheet, View, type LayoutChangeEvent, type Nativ
 import Svg, { Path } from 'react-native-svg';
 import { Icon, type IconName } from '@/components/journal/Icon';
 import { Button, Copy, IconButton, Page, Panel, Tap } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { selectionHaptic } from '../audio';
 import { useJournal } from '../JournalContext';
 import { clockText, movementName, practiceName, targetName, type PaceFeedback, type SessionRecord } from '../model';
@@ -20,6 +20,8 @@ const paceOptions: { id: PaceFeedback; label: string; icon: IconName }[] = [
 ];
 
 function CompletionHero({ record, reduced }: { record: SessionRecord; reduced: boolean }) {
+  const colors = useColors();
+  const styles = useStyles();
   const complete = record.status === 'complete';
   return (
     <View style={styles.hero}>
@@ -37,9 +39,9 @@ function CompletionHero({ record, reduced }: { record: SessionRecord; reduced: b
             <View style={[styles.completionMark, !complete && styles.stoppedMark]}><Icon name={complete ? 'check' : 'stop'} size={22} /></View>
             <Copy variant="label" color={complete ? colors.accent : colors.recovery}>PRACTICE DEBRIEF</Copy>
           </View>
-          <Copy variant="title" heading color={colors.paper}>{complete ? 'Practice complete' : 'Practice stopped'}</Copy>
+          <Copy variant="title" heading color={colors.onDark}>{complete ? 'Practice complete' : 'Practice stopped'}</Copy>
           <Copy variant="small" color={colors.liveMuted}>{practiceName(record.plan)}</Copy>
-          <Copy color={colors.paper}>{complete ? 'You showed up. Keep building your game.' : 'Take a moment to review what you covered.'}</Copy>
+          <Copy color={colors.onDark}>{complete ? 'You showed up. Keep building your game.' : 'Take a moment to review what you covered.'}</Copy>
         </View>
       </Reveal>
     </View>
@@ -47,6 +49,8 @@ function CompletionHero({ record, reduced }: { record: SessionRecord; reduced: b
 }
 
 function KeyMetrics({ record }: { record: SessionRecord }) {
+  const colors = useColors();
+  const styles = useStyles();
   const reps = knownCount(record.timedReps);
   const seconds = knownCount(record.seconds);
   const progress = percent(reps ?? 0, record.plan.reps);
@@ -78,6 +82,8 @@ export function Debrief({ record, onTrain, onHome, onHistory, backToHistory, onL
   record: SessionRecord; onTrain: () => void; onHome: () => void;
   onHistory?: () => void; backToHistory?: () => void; onLesson?: () => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const savedDate = sessionDate(record);
   const { preferences, records, setPace } = useJournal();
   const pace = records.find(({ id }) => id === record.id)?.pace;
@@ -184,7 +190,7 @@ export function Debrief({ record, onTrain, onHome, onHistory, backToHistory, onL
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   hero: { backgroundColor: colors.live, padding: 20, borderRadius: 23, overflow: 'hidden', position: 'relative' },
   heroArt: { position: 'absolute', width: 130, height: 144, right: -11, top: -10, opacity: 0.75 },
   heroShuttle: { position: 'absolute', right: 22, top: 29, transform: [{ rotate: '-17deg' }] },
@@ -201,10 +207,10 @@ const styles = StyleSheet.create({
   reflection: { backgroundColor: colors.selected },
   paceRow: { flexDirection: 'row', gap: 6 },
   paceOption: { flex: 1, minHeight: 63, padding: 5, gap: 3, alignItems: 'center', borderRadius: 12, backgroundColor: colors.paper },
-  paceSelected: { borderColor: colors.spruce, backgroundColor: colors.accent },
+  paceSelected: { borderColor: colors.spruce, backgroundColor: colors.isDark ? colors.selected : colors.accent },
   paceLabel: { textAlign: 'center', fontSize: 13 },
   recommendation: { borderLeftWidth: 4, borderLeftColor: colors.brand },
   historyHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   settingsToggle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderRadius: 7 },
   actions: { gap: 8 },
-});
+}));
