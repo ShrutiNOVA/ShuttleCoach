@@ -83,7 +83,7 @@ const path = require('node:path');
     await start.waitFor();
     await shot(page, 'welcome');
     await start.click();
-    await heading(page, 'ShuttleCoach');
+    await heading(page, 'reppop');
     await click(page, 'Start practice'); await heading(page, 'Player movement');
     await click(page, 'Centre left, 3');
     assert.equal(await page.getByRole('button',{name:'Centre left, 3',exact:true}).getAttribute('aria-pressed'),'true');

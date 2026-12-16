@@ -26,8 +26,8 @@ export default function HomeScreen() {
     <Page>
       <View style={styles.masthead}>
         <View style={styles.brand}>
-          <View style={styles.brandMark}><Icon name="shuttle" size={24} color={colors.accent} /></View>
-          <Copy variant="section" heading>ShuttleCoach</Copy>
+          <Image aria-hidden source={require('@/assets/images/reppop-icon.png')} style={styles.brandIcon} />
+          <Copy variant="section" heading style={styles.wordmark}>reppop</Copy>
         </View>
         <IconButton label="Open profile" icon="profile" onPress={() => router.navigate('/profile')} />
       </View>
@@ -77,7 +77,8 @@ export default function HomeScreen() {
 const useStyles = createThemeStyles((colors) => StyleSheet.create({
   masthead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  brandMark: { backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', borderRadius: 11, width: 37, height: 37 },
+  brandIcon: { width: 40, height: 40, borderRadius: 11 },
+  wordmark: { fontWeight: '800', letterSpacing: -1 },
   hero: { minHeight: 323, position: 'relative', overflow: 'hidden', padding: 16, borderRadius: 24, backgroundColor: colors.live, justifyContent: 'space-between', gap: 65 },
   heroCopy: { gap: 8, marginTop: 7, marginLeft: 3 },
   section: { gap: 8 },

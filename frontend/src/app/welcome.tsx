@@ -48,7 +48,7 @@ export default function WelcomeRoute() {
       else router.replace('/');
     }} />}>
       <View style={styles.header}>
-        <Copy variant="label" color={colors.accent}>SHUTTLECOACH</Copy>
+        <Copy variant="label" color={colors.accent}>REPPOP</Copy>
         <Copy variant="hero" color={colors.canvas} heading>Every rally starts here.</Copy>
         <Copy color={colors.liveMuted}>Warm up with the shuttle or head straight to practice.</Copy>
       </View>

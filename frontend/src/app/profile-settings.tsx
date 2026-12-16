@@ -49,14 +49,14 @@ export default function ProfileSettings() {
           </GlassSurface>
           <GlassSurface style={journalLayout.stack}>
             <Copy variant="section" heading>Display</Copy>
-            <PreferenceSwitch title="Dark theme" detail="Use darker backgrounds throughout ShuttleCoach." value={preferences.darkTheme} onChange={(value) => setPreference('darkTheme', value)} />
+            <PreferenceSwitch title="Dark theme" detail="Use darker backgrounds throughout Reppop." value={preferences.darkTheme} onChange={(value) => setPreference('darkTheme', value)} />
             <PreferenceSwitch title="High-contrast court lines" detail="Brighten court markings." value={preferences.highContrast} onChange={(v) => setPreference('highContrast', v)} />
             <PreferenceSwitch title="Reduce motion" detail="Skip animated setup transitions." value={preferences.reduceMotion} onChange={(v) => setPreference('reduceMotion', v)} />
           </GlassSurface>
         </>
       )}
       <GlassSurface style={journalLayout.stack}>
-        <Copy variant="section" heading>About ShuttleCoach</Copy>
+        <Copy variant="section" heading>About Reppop</Copy>
         <Copy color={colors.muted}>Your training and learning records are stored on this device.</Copy>
         <Button label="Open welcome mini-game" icon="chevron" secondary onPress={() => router.push('/welcome')} />
       </GlassSurface>

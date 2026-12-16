@@ -1,34 +1,34 @@
 {
   "expo": {
-    "name": "ShuttleCoach",
+    "name": "Reppop",
     "slug": "aerocourt-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/shuttlecoach-icon.png",
+    "icon": "./assets/images/reppop-icon.png",
     "scheme": "aerocourtmobile",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/shuttlecoach-icon.png"
+      "icon": "./assets/images/reppop-icon.png"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#214A37",
-        "foregroundImage": "./assets/images/shuttlecoach-adaptive.png",
-        "monochromeImage": "./assets/images/shuttlecoach-monochrome.png"
+        "backgroundColor": "#073239",
+        "foregroundImage": "./assets/images/reppop-adaptive.png",
+        "monochromeImage": "./assets/images/reppop-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/shuttlecoach-icon.png"
+      "favicon": "./assets/images/reppop-icon.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#214A37",
-          "image": "./assets/images/shuttlecoach-adaptive.png",
+          "backgroundColor": "#073239",
+          "image": "./assets/images/reppop-adaptive.png",
           "imageWidth": 132
         }
       ],
