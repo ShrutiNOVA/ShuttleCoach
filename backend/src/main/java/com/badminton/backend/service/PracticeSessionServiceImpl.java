@@ -400,7 +400,12 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
         requireStatus(s, "IN_PROGRESS");
         requirePhase(s, PracticePhase.MOVE);
         requireActiveTimer(s, ActiveTimerType.REPETITION);
-        currentStep(s);
+        SessionSequenceStep step = currentStep(s);
+        validateSequenceProgress(s, step);
+        if (Boolean.TRUE.equals(step.getCompleted()) || step.getShotCompletedAt() != null
+                || Boolean.TRUE.equals(step.getReturnedToCenter()) || step.getReturnedToCentreAt() != null) {
+            throw new IllegalStateException("The active repetition has already started or completed");
+        }
         s.setCurrentPhase(PracticePhase.SHOT);
         return toDetailResponse(practiceSessionRepository.save(s));
     }
@@ -422,8 +427,16 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
         requireStatus(s, "IN_PROGRESS"); requirePhase(s, PracticePhase.SHOT);
         requireActiveTimer(s, ActiveTimerType.REPETITION);
         SessionSequenceStep step = currentStep(s);
-        step.setShotCompletedAt(OffsetDateTime.now()); sessionSequenceStepRepository.save(step);
-        s.setCurrentPhase(PracticePhase.RETURN_CENTRE); clearTimer(s);
+        validateSequenceProgress(s, step);
+        if (Boolean.TRUE.equals(step.getCompleted()) || step.getShotCompletedAt() != null
+                || Boolean.TRUE.equals(step.getReturnedToCenter()) || step.getReturnedToCentreAt() != null) {
+            throw new IllegalStateException("The active repetition shot is already complete");
+        }
+
+        step.setShotCompletedAt(OffsetDateTime.now());
+        sessionSequenceStepRepository.save(step);
+        s.setCurrentPhase(PracticePhase.RETURN_CENTRE);
+        clearTimer(s);
         return toDetailResponse(practiceSessionRepository.save(s));
     }
 
@@ -431,9 +444,17 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
     public PracticeSessionDetailResponse confirmReturnCentre(UUID userId, UUID sessionId) {
         PracticeSession s = getLockedSession(userId, sessionId);
         requireStatus(s, "IN_PROGRESS"); requirePhase(s, PracticePhase.RETURN_CENTRE);
+        requireNoActiveTimer(s);
         SessionSequenceStep step = currentStep(s);
-        if (step.getShotCompletedAt() == null || Boolean.TRUE.equals(step.getReturnedToCenter())) throw new IllegalStateException("Shot must be complete and return must not already be recorded");
-        step.setReturnedToCenter(true); step.setReturnedToCentreAt(OffsetDateTime.now()); sessionSequenceStepRepository.save(step);
+        validateSequenceProgress(s, step);
+        if (Boolean.TRUE.equals(step.getCompleted()) || step.getShotCompletedAt() == null
+                || Boolean.TRUE.equals(step.getReturnedToCenter()) || step.getReturnedToCentreAt() != null) {
+            throw new IllegalStateException("Shot must be complete and return must not already be recorded");
+        }
+        OffsetDateTime returnedToCentreAt = OffsetDateTime.now();
+        step.setReturnedToCenter(true);
+        step.setReturnedToCentreAt(returnedToCentreAt);
+        sessionSequenceStepRepository.save(step);
         s.setCurrentPhase(PracticePhase.RECOVERY);
         startTimer(s, ActiveTimerType.RECOVERY, Math.multiplyExact(s.getRecoveryTimeSeconds().longValue(), 1000L));
         return toDetailResponse(practiceSessionRepository.save(s));
@@ -442,7 +463,13 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
     @Override @Transactional
     public PracticeSessionDetailResponse startRecovery(UUID userId, UUID sessionId) {
         PracticeSession s = getLockedSession(userId, sessionId); requireStatus(s,"IN_PROGRESS"); requirePhase(s,PracticePhase.RECOVERY);
+        if (s.getActiveTimerType() != ActiveTimerType.RECOVERY || s.getActiveTimerRemainingMs() == null) {
+            throw new IllegalStateException("Recovery timer state is missing");
+        }
         if (s.getActiveTimerStartedAt() != null) throw new IllegalStateException("Recovery timer already started");
+        SessionSequenceStep step = currentStep(s);
+        validateSequenceProgress(s, step);
+        requireReturnCentreComplete(step);
         s.setActiveTimerStartedAt(OffsetDateTime.now()); return toDetailResponse(practiceSessionRepository.save(s));
     }
 
@@ -453,17 +480,22 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
         if (s.getActiveSequenceStepId() == null) throw new IllegalStateException("Recovery lifecycle has no active step");
         SessionSequenceStep step = sessionSequenceStepRepository.findByIdAndSessionId(s.getActiveSequenceStepId(), s.getId())
                 .orElseThrow(() -> new IllegalStateException("Active step does not belong to this session"));
-        if (Boolean.TRUE.equals(step.getCompleted()) || !Boolean.TRUE.equals(step.getReturnedToCenter()) || step.getReturnedToCentreAt() == null)
-            throw new IllegalStateException("Active step is already complete or return-centre is incomplete");
-        if (s.getCompletedRepetitions() == null || s.getPlannedRepetitions() == null || s.getCompletedRepetitions() >= s.getPlannedRepetitions())
-            throw new IllegalStateException("Session repetition counters are inconsistent");
-        step.setCompleted(true); step.setCompletedAt(OffsetDateTime.now()); sessionSequenceStepRepository.save(step);
-        s.setCompletedRepetitions(s.getCompletedRepetitions()+1); clearTimer(s);
-        if (s.getCompletedRepetitions().equals(s.getPlannedRepetitions())) { s.setStatus("COMPLETED"); s.setCompletedAt(OffsetDateTime.now()); }
+        List<SessionSequenceStep> orderedSteps = validateSequenceProgress(s, step);
+        if (Boolean.TRUE.equals(step.getCompleted()))
+            throw new IllegalStateException("Active step is already complete");
+        requireReturnCentreComplete(step);
+
+        OffsetDateTime completedAt = OffsetDateTime.now();
+        step.setCompleted(true);
+        step.setCompletedAt(completedAt);
+        sessionSequenceStepRepository.save(step);
+        s.setCompletedRepetitions(s.getCompletedRepetitions() + 1);
+        clearTimer(s);
+        if (s.getCompletedRepetitions().equals(s.getPlannedRepetitions())) {
+            markSessionCompleted(s, completedAt);
+        }
         else {
-            SessionSequenceStep nextStep = sessionSequenceStepRepository
-                    .findFirstBySessionIdAndCompletedFalseOrderBySequenceNumberAsc(s.getId())
-                    .orElseThrow(() -> new IllegalStateException("Next repetition step is missing"));
+            SessionSequenceStep nextStep = orderedSteps.get(s.getCompletedRepetitions());
             s.setCurrentPhase(PracticePhase.MOVE);
             s.setActiveSequenceStepId(nextStep.getId());
             startTimer(s, ActiveTimerType.REPETITION,
@@ -482,6 +514,70 @@ public class PracticeSessionServiceImpl implements PracticeSessionService {
     }
 
     private void requirePhase(PracticeSession s, PracticePhase phase) { if (s.getCurrentPhase()!=phase) throw new IllegalStateException("Expected phase " + phase + " but was " + s.getCurrentPhase()); }
+
+    private List<SessionSequenceStep> validateSequenceProgress(PracticeSession session, SessionSequenceStep activeStep) {
+        Integer plannedRepetitions = session.getPlannedRepetitions();
+        Integer completedRepetitions = session.getCompletedRepetitions();
+        if (plannedRepetitions == null || plannedRepetitions < 1 || completedRepetitions == null
+                || completedRepetitions < 0 || completedRepetitions >= plannedRepetitions) {
+            throw new IllegalStateException("Session repetition counters are inconsistent");
+        }
+
+        List<SessionSequenceStep> orderedSteps = sessionSequenceStepRepository
+                .findBySessionIdOrderBySequenceNumberAsc(session.getId());
+        if (orderedSteps.size() != plannedRepetitions) {
+            throw new IllegalStateException("Session sequence does not match its planned repetition count");
+        }
+
+        int activeIndex = -1;
+        for (int index = 0; index < orderedSteps.size(); index++) {
+            SessionSequenceStep candidate = orderedSteps.get(index);
+            if (activeStep.getId().equals(candidate.getId())) {
+                activeIndex = index;
+                break;
+            }
+        }
+        if (activeIndex < 0 || activeIndex != completedRepetitions) {
+            throw new IllegalStateException("Active sequence step does not match the current repetition");
+        }
+        for (int index = 0; index < orderedSteps.size(); index++) {
+            boolean completed = Boolean.TRUE.equals(orderedSteps.get(index).getCompleted());
+            if ((index < completedRepetitions && !completed)
+                    || (index >= completedRepetitions && completed)) {
+                throw new IllegalStateException("Session sequence completion flags do not match its repetition counter");
+            }
+        }
+        return orderedSteps;
+    }
+
+    private void requireReturnCentreComplete(SessionSequenceStep step) {
+        OffsetDateTime shotCompletedAt = step.getShotCompletedAt();
+        OffsetDateTime returnedToCentreAt = step.getReturnedToCentreAt();
+        if (shotCompletedAt == null || !Boolean.TRUE.equals(step.getReturnedToCenter())
+                || returnedToCentreAt == null || returnedToCentreAt.isBefore(shotCompletedAt)) {
+            throw new IllegalStateException("Active step has not completed the return-to-centre phase");
+        }
+    }
+
+    private void requireNoActiveTimer(PracticeSession session) {
+        if (session.getActiveTimerType() != null || session.getActiveTimerStartedAt() != null
+                || session.getActiveTimerRemainingMs() != null) {
+            throw new IllegalStateException("Return-to-centre phase must not have an active timer");
+        }
+    }
+
+    private void markSessionCompleted(PracticeSession session, OffsetDateTime completedAt) {
+        session.setStatus("COMPLETED");
+        session.setCompletedAt(completedAt);
+        clearTimer(session);
+
+        if (session.getStartedAt() != null) {
+            long elapsedSeconds = Duration.between(session.getStartedAt(), completedAt).getSeconds();
+            int pausedSeconds = session.getTotalPausedSeconds() == null ? 0 : session.getTotalPausedSeconds();
+            session.setActualDurationSeconds(Math.toIntExact(Math.max(0L, elapsedSeconds - pausedSeconds)));
+        }
+    }
+
     private SessionSequenceStep currentStep(PracticeSession s) {
         if (s.getActiveSequenceStepId()==null) {
             throw new IllegalStateException("Lifecycle state is missing its active sequence step");
