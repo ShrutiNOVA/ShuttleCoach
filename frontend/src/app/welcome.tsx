@@ -4,10 +4,12 @@ import { router } from 'expo-router';
 import { Court } from '@/components/journal/Court';
 import { Icon } from '@/components/journal/Icon';
 import { Button, Copy, Page } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { useJournal } from '@/features/practice/JournalContext';
 
 export default function WelcomeRoute() {
+  const colors = useColors();
+  const styles = useStyles();
   const { preferences } = useJournal();
   const [systemReduced, setSystemReduced] = useState(true);
   const [position] = useState(() => new Animated.ValueXY());
@@ -46,7 +48,7 @@ export default function WelcomeRoute() {
       else router.replace('/');
     }} />}>
       <View style={styles.header}>
-        <Copy variant="label" color={colors.accent}>SHUTTLECOACH</Copy>
+        <Copy variant="label" color={colors.accent}>REPPOP</Copy>
         <Copy variant="hero" color={colors.canvas} heading>Every rally starts here.</Copy>
         <Copy color={colors.liveMuted}>Warm up with the shuttle or head straight to practice.</Copy>
       </View>
@@ -61,9 +63,9 @@ export default function WelcomeRoute() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   header: { gap: 10, paddingTop: 10 },
   play: { position: 'relative', overflow: 'hidden', borderRadius: 16 },
   shuttle: { position: 'absolute', top: '50%', left: '50%', marginLeft: -32, marginTop: -32, width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.live, borderColor: colors.accent, borderWidth: 1 },
   hint: { textAlign: 'center' },
-});
+}));

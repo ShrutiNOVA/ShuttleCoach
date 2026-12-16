@@ -1,9 +1,10 @@
+import { knownCount, sessionDate } from '@/features/history/calendar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Icon, type IconName } from '@/components/journal/Icon';
 import { Button, Copy, IconButton, Page, Panel, Tap } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { selectionHaptic } from '../audio';
 import { useJournal } from '../JournalContext';
 import { clockText, movementName, practiceName, targetName, type PaceFeedback, type SessionRecord } from '../model';
@@ -19,6 +20,8 @@ const paceOptions: { id: PaceFeedback; label: string; icon: IconName }[] = [
 ];
 
 function CompletionHero({ record, reduced }: { record: SessionRecord; reduced: boolean }) {
+  const colors = useColors();
+  const styles = useStyles();
   const complete = record.status === 'complete';
   return (
     <View style={styles.hero}>
@@ -36,9 +39,9 @@ function CompletionHero({ record, reduced }: { record: SessionRecord; reduced: b
             <View style={[styles.completionMark, !complete && styles.stoppedMark]}><Icon name={complete ? 'check' : 'stop'} size={22} /></View>
             <Copy variant="label" color={complete ? colors.accent : colors.recovery}>PRACTICE DEBRIEF</Copy>
           </View>
-          <Copy variant="title" heading color={colors.paper}>{complete ? 'Practice complete' : 'Practice stopped'}</Copy>
+          <Copy variant="title" heading color={colors.onDark}>{complete ? 'Practice complete' : 'Practice stopped'}</Copy>
           <Copy variant="small" color={colors.liveMuted}>{practiceName(record.plan)}</Copy>
-          <Copy color={colors.paper}>{complete ? 'You showed up. Keep building your game.' : 'Take a moment to review what you covered.'}</Copy>
+          <Copy color={colors.onDark}>{complete ? 'You showed up. Keep building your game.' : 'Take a moment to review what you covered.'}</Copy>
         </View>
       </Reveal>
     </View>
@@ -46,21 +49,25 @@ function CompletionHero({ record, reduced }: { record: SessionRecord; reduced: b
 }
 
 function KeyMetrics({ record }: { record: SessionRecord }) {
-  const progress = percent(record.timedReps, record.plan.reps);
+  const colors = useColors();
+  const styles = useStyles();
+  const reps = knownCount(record.timedReps);
+  const seconds = knownCount(record.seconds);
+  const progress = percent(reps ?? 0, record.plan.reps);
   return (
     <View style={styles.metrics}>
       <Panel style={styles.metric}>
-        <Copy variant="title" style={styles.metricValue}>{record.timedReps}/{record.plan.reps}</Copy>
+        <Copy variant="title" style={styles.metricValue}>{reps ?? '—'}/{record.plan.reps}</Copy>
         <Copy variant="small" color={colors.muted}>App-timed repetitions</Copy>
         <View accessibilityRole="progressbar" accessibilityLabel="App-timed repetitions"
-          aria-valuemin={0} aria-valuemax={record.plan.reps} aria-valuenow={Math.min(record.timedReps, record.plan.reps)}
+          aria-valuemin={0} aria-valuemax={record.plan.reps} aria-valuenow={reps === undefined ? undefined : Math.min(reps, record.plan.reps)}
           style={styles.progress}>
           <View style={[styles.progressFill, { width: `${progress}%` }]} />
         </View>
       </Panel>
       <Panel style={styles.metric}>
         <View style={styles.timerTop}>
-          <Copy variant="title" style={styles.metricValue}>{clockText(record.seconds)}</Copy>
+          <Copy variant="title" style={styles.metricValue}>{seconds === undefined ? '—' : clockText(seconds)}</Copy>
           <Icon name="clock" size={19} color={colors.spruce} />
         </View>
         <Copy variant="small" color={colors.muted}>Total session time</Copy>
@@ -71,10 +78,13 @@ function KeyMetrics({ record }: { record: SessionRecord }) {
 
 type ChartKey = 'time' | 'shots';
 
-export function Debrief({ record, onTrain, onHome, onHistory, backToHistory }: {
+export function Debrief({ record, onTrain, onHome, onHistory, backToHistory, onLesson }: {
   record: SessionRecord; onTrain: () => void; onHome: () => void;
-  onHistory?: () => void; backToHistory?: () => void;
+  onHistory?: () => void; backToHistory?: () => void; onLesson?: () => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
+  const savedDate = sessionDate(record);
   const { preferences, records, setPace } = useJournal();
   const pace = records.find(({ id }) => id === record.id)?.pace;
   const [planOpen, setPlanOpen] = useState(false);
@@ -116,13 +126,13 @@ export function Debrief({ record, onTrain, onHome, onHistory, backToHistory }: {
   }
 
   return (
-    <Page footer={<Button label="Train again" icon="arrow" onPress={onTrain} />}
+    <Page footer={<Button label={onLesson ? "Return to lesson" : "Train again"} icon="arrow" onPress={onLesson ?? onTrain} />}
       scrollProps={{ onLayout: measureViewport, onScroll: scroll, scrollEventThrottle: 32 }}>
       {backToHistory && (
         <View style={styles.historyHeader}>
           <IconButton label="Back to history" icon="back" onPress={backToHistory} />
           <Copy variant="small" color={colors.muted}>
-            {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(record.date))}
+            {savedDate ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(savedDate) : 'Date unavailable'}
           </Copy>
         </View>
       )}
@@ -172,6 +182,7 @@ export function Debrief({ record, onTrain, onHome, onHistory, backToHistory }: {
             )}
           </Panel>
         )}
+        {onLesson && <Button label="Train again" secondary onPress={onTrain} />}
         {onHistory && <Button label="View session history" secondary icon="chevron" onPress={onHistory} />}
         <Button label="Back to home" secondary onPress={onHome} />
       </View>
@@ -179,7 +190,7 @@ export function Debrief({ record, onTrain, onHome, onHistory, backToHistory }: {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   hero: { backgroundColor: colors.live, padding: 20, borderRadius: 23, overflow: 'hidden', position: 'relative' },
   heroArt: { position: 'absolute', width: 130, height: 144, right: -11, top: -10, opacity: 0.75 },
   heroShuttle: { position: 'absolute', right: 22, top: 29, transform: [{ rotate: '-17deg' }] },
@@ -196,10 +207,10 @@ const styles = StyleSheet.create({
   reflection: { backgroundColor: colors.selected },
   paceRow: { flexDirection: 'row', gap: 6 },
   paceOption: { flex: 1, minHeight: 63, padding: 5, gap: 3, alignItems: 'center', borderRadius: 12, backgroundColor: colors.paper },
-  paceSelected: { borderColor: colors.spruce, backgroundColor: colors.accent },
+  paceSelected: { borderColor: colors.spruce, backgroundColor: colors.isDark ? colors.selected : colors.accent },
   paceLabel: { textAlign: 'center', fontSize: 13 },
   recommendation: { borderLeftWidth: 4, borderLeftColor: colors.brand },
   historyHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   settingsToggle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderRadius: 7 },
   actions: { gap: 8 },
-});
+}));

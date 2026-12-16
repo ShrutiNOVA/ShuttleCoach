@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Path, Polygon } from 'react-native-svg';
 import { destinations, targets } from '@/features/practice/model';
-import { colors } from './tokens';
+import { useColors, createThemeStyles } from './tokens';
 import { Copy, Tap } from './Primitives';
 
 type Props = {
@@ -29,10 +29,12 @@ function coordinates(id: number, side: 'player' | 'opponent', coach: boolean) {
 
 export function Court({ mode = 'player', selected = [], allowed = all, onSelect, player, opponent,
   coach = false, contrast = false, compact = false, routes = false }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   const marker = coach ? { x: 50, y: 25 } : base;
   const playerPoint = player ? coordinates(player, 'player', coach) : undefined;
   const targetPoint = opponent ? coordinates(opponent, 'opponent', coach) : undefined;
-  const lines = contrast ? colors.canvas : colors.courtLine;
+  const lines = contrast ? colors.onDark : colors.courtLine;
 
   return (
     <View style={[styles.wrap, compact && styles.compact]}>
@@ -43,9 +45,9 @@ export function Court({ mode = 'player', selected = [], allowed = all, onSelect,
           <Path d="M18 4H82L96 95H4ZM25 4 13 95M75 4 87 95M16 16H84M13 37H87M9 63H91M6 84H94M50 4V37M50 63V95"
             fill="none" stroke={lines} strokeWidth={0.33} />
           <Path d="M9 48H91v4H9z" fill={colors.live} opacity={0.4} />
-          <Line x1="7" y1="49.5" x2="93" y2="49.5" stroke={colors.paper} strokeWidth=".7" />
-          <Circle cx="7" cy="49.5" r="0.95" fill={colors.paper} />
-          <Circle cx="93" cy="49.5" r="0.95" fill={colors.paper} />
+          <Line x1="7" y1="49.5" x2="93" y2="49.5" stroke={colors.onDark} strokeWidth=".7" />
+          <Circle cx="7" cy="49.5" r="0.95" fill={colors.onDark} />
+          <Circle cx="93" cy="49.5" r="0.95" fill={colors.onDark} />
           {routes && [1, 2, 3, 4, 5, 6].map((id) => {
             const point = coordinates(id, 'player', coach);
             return <Line key={id} x1={marker.x} y1={marker.y} x2={point.x} y2={point.y} stroke={colors.accent} strokeWidth=".46" opacity={0.7} strokeDasharray="1.2 1.3" />;
@@ -55,11 +57,11 @@ export function Court({ mode = 'player', selected = [], allowed = all, onSelect,
         </Svg>
       </View>
       <View pointerEvents="none" style={[styles.net, { top: '50%' }]}>
-        <Copy variant="label" color={colors.canvas} style={styles.smallText}>NET</Copy>
+        <Copy variant="label" color={colors.onDark} style={styles.smallText}>NET</Copy>
       </View>
       <View pointerEvents="none" style={[styles.base, { left: `${marker.x}%`, top: `${marker.y}%` }, player === 0 && styles.baseCurrent]}
         accessibilityLabel="Centre base, position zero">
-        <Copy variant="label" color={player === 0 ? colors.ink : colors.canvas}>0</Copy>
+        <Copy variant="label" color={player === 0 ? colors.onAccent : colors.onDark}>0</Copy>
       </View>
       {onSelect ? (mode === 'player' ? destinations : targets).map(({ id, label }) => {
         const { x, y } = coordinates(id, mode, coach);
@@ -72,7 +74,7 @@ export function Court({ mode = 'player', selected = [], allowed = all, onSelect,
               styles.marker, { left: `${x}%`, top: `${y}%` },
               checked && (mode === 'player' ? styles.player : styles.target),
             ]}>
-            <Copy variant="button" color={checked ? colors.ink : colors.canvas}>{name}{checked ? ' ✓' : ''}</Copy>
+            <Copy variant="button" color={checked ? colors.onAccent : colors.onDark}>{name}{checked ? ' ✓' : ''}</Copy>
           </Tap>
         );
       }) : (
@@ -85,7 +87,7 @@ export function Court({ mode = 'player', selected = [], allowed = all, onSelect,
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   wrap: { backgroundColor: colors.live, height: 365, position: 'relative', borderRadius: 19, overflow: 'hidden' },
   compact: { height: 190 },
   marker: { position: 'absolute', width: 58, height: 48, transform: [{ translateX: -29 }, { translateY: -24 }], backgroundColor: colors.live, borderWidth: 1, borderColor: colors.courtLine, alignItems: 'center', borderRadius: 24 },
@@ -96,4 +98,4 @@ const styles = StyleSheet.create({
   baseCurrent: { backgroundColor: colors.accent },
   net: { position: 'absolute', left: '50%', paddingHorizontal: 6, borderRadius: 4, backgroundColor: colors.live, transform: [{ translateX: -19 }, { translateY: -9 }] },
   smallText: { fontSize: 10 },
-});
+}));

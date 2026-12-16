@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, Ellipse, Line, LinearGradient, Polygon, Stop } from 'react-native-svg';
 import { pointString, project, type Point } from './courtProjection';
-import { colors } from './tokens';
+import { useColors } from './tokens';
 
 function CourtLine({ a, b, stroke, strokeWidth = 0.34, opacity = 1 }: {
   a: Point; b: Point; stroke: string; strokeWidth?: number; opacity?: number;
@@ -13,6 +13,7 @@ function CourtLine({ a, b, stroke, strokeWidth = 0.34, opacity = 1 }: {
 export function CourtScene({ contrast, floorMarks, children, headroom = 0 }: {
   contrast: boolean; floorMarks?: ReactNode; children?: ReactNode; headroom?: number;
 }) {
+  const colors = useColors();
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const floorId = `court-floor-${id}`;
   const edgeId = `court-edge-${id}`;

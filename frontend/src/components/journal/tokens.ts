@@ -1,8 +1,15 @@
+import { createContext, useContext } from 'react';
 import { Platform, type TextStyle } from 'react-native';
 
-export const colors = {
+const lightColors = {
   canvas: '#EEF9F6',
+  onDark: '#EEF9F6',
+  onAccent: '#102F32',
+  isDark: false,
   paper: '#FFFFFF',
+  navSurface: 'rgba(10, 43, 41, 0.85)',
+  navHighlight: 'rgba(20, 66, 60, 0.80)',
+  navDivider: 'rgba(166, 222, 203, 0.76)',
   ink: '#102F32',
   muted: '#35585A',
   quiet: '#557175',
@@ -34,6 +41,45 @@ export const colors = {
   heroClear: 'rgba(5, 37, 40, 0.04)',
   scrim: 'rgba(5, 31, 36, 0.74)',
 } as const;
+
+type Palette = { [K in keyof typeof lightColors]: K extends 'isDark' ? boolean : string };
+
+const darkColors: Palette = {
+  ...lightColors,
+  isDark: true,
+  canvas: '#0D211F',
+  paper: '#172F2C',
+  navSurface: 'rgba(17, 46, 44, 0.83)',
+  navHighlight: 'rgba(39, 84, 79, 0.80)',
+  navDivider: 'rgba(149, 209, 189, 0.66)',
+  ink: '#EFFAF5',
+  muted: '#B4D2C9',
+  quiet: '#9FBDB5',
+  line: '#41635D',
+  spruce: '#A2E8CB',
+  brand: '#66C7A6',
+  selected: '#234B40',
+  focus: '#C8F45C',
+  warning: '#F8BD81',
+  error: '#FFAAAF',
+  streakCard: '#332920',
+  streakSurface: '#51392A',
+  streakLine: '#77533D',
+  streakFlame: '#FFAA79',
+  streakInk: '#FFC59F',
+};
+
+export const PaletteContext = createContext<Palette>(lightColors);
+export const paletteFor = (dark: boolean) => dark ? darkColors : lightColors;
+export const useColors = () => useContext(PaletteContext);
+
+export function createThemeStyles<T>(create: (colors: Palette) => T) {
+  const light = create(lightColors);
+  const dark = create(darkColors);
+  return function useThemeStyles() {
+    return useColors().isDark ? dark : light;
+  };
+}
 
 const sans = Platform.select({ android: 'sans-serif', web: 'system-ui', default: 'System' });
 export const type = {

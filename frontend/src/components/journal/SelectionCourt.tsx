@@ -3,7 +3,7 @@ import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { Path, Polygon } from 'react-native-svg';
 import { destinations, targets } from '@/features/practice/model';
 import { Copy, Tap } from './Primitives';
-import { colors, layout } from './tokens';
+import { useColors, createThemeStyles, layout } from './tokens';
 import { CourtScene } from './CourtScene';
 import { at, baseLocation, pointString, project, zoneLocation, zonePoint, type Point, type Side } from './courtProjection';
 
@@ -20,6 +20,8 @@ function CourtMarker({ id, label, code, point, checked, band, reduced, onSelect 
   id: number; label: string; code: string; point: Point; checked: boolean;
   band: string; reduced: boolean; onSelect: (id: number) => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [bounce] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
@@ -41,13 +43,15 @@ function CourtMarker({ id, label, code, point, checked, band, reduced, onSelect 
     <Tap accessibilityLabel={`${label}, ${code}`} selected={checked} onPress={press} style={[styles.hit, at(point)]}>
       <Animated.View style={[styles.pad, checked && { backgroundColor: band, borderColor: band },
         reduced ? undefined : { transform: [{ scale: bounce }] }]}>
-        <Copy variant="button" color={checked ? colors.ink : colors.paper} style={styles.padCode}>{code}{checked ? ' ✓' : ''}</Copy>
+        <Copy variant="button" color={checked ? colors.onAccent : colors.onDark} style={styles.padCode}>{code}{checked ? ' ✓' : ''}</Copy>
       </Animated.View>
     </Tap>
   );
 }
 
 export function SelectionCourt({ side, selected, onSelect, coach, contrast, reduced }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   const [lastZone, setLastZone] = useState<number | undefined>();
   const choices = side === 'player' ? destinations : targets;
   const band = side === 'player' ? colors.accent : colors.target;
@@ -79,7 +83,7 @@ export function SelectionCourt({ side, selected, onSelect, coach, contrast, redu
             fill="none" stroke={band} strokeWidth={0.66} opacity={0.86} strokeDasharray="1.4 1.2" />}
       </CourtScene>
       <View style={[styles.base, at(base)]} pointerEvents="none" accessible accessibilityLabel="Centre base, position zero">
-        <Copy variant="label" color={colors.paper}>0</Copy>
+        <Copy variant="label" color={colors.onDark}>0</Copy>
       </View>
       {choices.map(({ id, label }) => (
         <CourtMarker key={id} id={id} label={label} code={side === 'player' ? String(id) : `T${id}`}
@@ -89,10 +93,10 @@ export function SelectionCourt({ side, selected, onSelect, coach, contrast, redu
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   scene: { height: 390, position: 'relative', borderRadius: 20, backgroundColor: colors.live, overflow: 'hidden' },
   hit: { position: 'absolute', width: 58, height: layout.touch, transform: [{ translateX: -29 }, { translateY: -layout.touch / 2 }], borderRadius: 14, alignItems: 'center' },
   pad: { minWidth: 43, height: 38, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.live, borderWidth: 1, borderColor: colors.courtLine, boxShadow: '0px 4px 0px rgba(5, 31, 36, 0.75)' },
   padCode: { fontSize: 13 },
   base: { position: 'absolute', width: 27, height: 27, transform: [{ translateX: -13.5 }, { translateY: -13.5 }], alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: colors.live, borderWidth: 1, borderColor: colors.courtLine },
-});
+}));

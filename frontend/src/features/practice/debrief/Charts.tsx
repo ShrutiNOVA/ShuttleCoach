@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useState, type ComponentRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, type CircleProps } from 'react-native-svg';
 import { Copy, Panel } from '@/components/journal/Primitives';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { clockText, type SessionRecord } from '../model';
 import { countShots, percent, recordedTiming } from './insights';
 
@@ -10,6 +10,7 @@ const radius = 42;
 const circumference = 2 * Math.PI * radius;
 const DonutWipe = forwardRef<ComponentRef<typeof Circle>, Pick<CircleProps, 'strokeDashoffset'>>(
   function DonutWipe({ strokeDashoffset }, ref) {
+  const colors = useColors();
     return <Circle ref={ref} cx="50" cy="50" r={radius} fill="none" stroke={colors.paper} strokeWidth="10"
       strokeDasharray={[circumference, circumference]} transform="rotate(-90 50 50)" strokeDashoffset={strokeDashoffset} />;
   },
@@ -32,6 +33,8 @@ function useChartProgress(visible: boolean, reduced: boolean) {
 export function TimeBreakdown({ record, visible, reduced }: {
   record: SessionRecord; visible: boolean; reduced: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const timing = recordedTiming(record);
   const progress = useChartProgress(visible, reduced);
   const categories = timing ? [
@@ -85,6 +88,8 @@ export function TimeBreakdown({ record, visible, reduced }: {
 export function ShotDistribution({ record, visible, reduced }: {
   record: SessionRecord; visible: boolean; reduced: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const progress = useChartProgress(visible, reduced);
   const cues = record.issuedCues;
   if (!cues?.length) {
@@ -128,7 +133,7 @@ export function ShotDistribution({ record, visible, reduced }: {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   timePanel: { gap: 12 },
   timeRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
   donut: { width: 124, height: 124, position: 'relative', alignSelf: 'center' },
@@ -146,4 +151,4 @@ const styles = StyleSheet.create({
   fill: { height: '100%', borderRadius: 4 },
   shotChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { backgroundColor: colors.selected, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
-});
+}));

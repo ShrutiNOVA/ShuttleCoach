@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { Chips, Copy, Panel, Tap } from '@/components/journal/Primitives';
-import { colors, layout } from '@/components/journal/tokens';
+import { useColors, createThemeStyles, layout } from '@/components/journal/tokens';
 import { destinations, targets, type IssuedCue } from '../model';
 import { countZones, coverageObservation, percent } from './insights';
 import { Reveal } from './Reveal';
@@ -12,6 +12,8 @@ type Side = typeof sides[number];
 const positions = { player: [190, 244, 298], opponent: [42, 96, 150] };
 
 export function CourtCoverage({ cues, reduced }: { cues?: IssuedCue[]; reduced: boolean }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [side, setSide] = useState<Side>('player');
   const [selectedId, setSelectedId] = useState<number | undefined>();
   const choices = side === 'player' ? destinations : targets;
@@ -83,7 +85,7 @@ export function CourtCoverage({ cues, reduced }: { cues?: IssuedCue[]; reduced: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   section: { gap: 8 },
   board: { backgroundColor: colors.live, borderRadius: 18, paddingTop: 4, paddingBottom: 12, alignItems: 'center', gap: 4 },
   court: { position: 'relative', width: '100%', maxWidth: 216, aspectRatio: 200 / 340 },
@@ -99,4 +101,4 @@ const styles = StyleSheet.create({
   detail: { gap: 5 },
   detailRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' },
   detailName: { flexShrink: 1 },
-});
+}));

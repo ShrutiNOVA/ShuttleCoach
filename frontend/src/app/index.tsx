@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 import { Button, Copy, IconButton, Page, Panel, Tap } from '@/components/journal/Primitives';
 import { Icon } from '@/components/journal/Icon';
-import { colors } from '@/components/journal/tokens';
+import { useColors, createThemeStyles } from '@/components/journal/tokens';
 import { PracticeStreak } from '@/components/journal/PracticeStreak';
 import { getPracticeActivity } from '@/features/practice/activity';
 import { usePracticeDay } from '@/hooks/use-practice-day';
@@ -14,6 +14,8 @@ import { useJournal } from '@/features/practice/JournalContext';
 const hero = require('@/assets/images/shuttlecoach-court-hero.jpg');
 
 export default function HomeScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { records, loaded, storageError, preferences } = useJournal();
   const mostRecent = records[0];
 
@@ -24,8 +26,8 @@ export default function HomeScreen() {
     <Page>
       <View style={styles.masthead}>
         <View style={styles.brand}>
-          <View style={styles.brandMark}><Icon name="shuttle" size={24} color={colors.accent} /></View>
-          <Copy variant="section" heading>ShuttleCoach</Copy>
+          <Image aria-hidden source={require('@/assets/images/reppop-icon.png')} style={styles.brandIcon} />
+          <Copy variant="section" heading style={styles.wordmark}>reppop</Copy>
         </View>
         <IconButton label="Open profile" icon="profile" onPress={() => router.navigate('/profile')} />
       </View>
@@ -34,7 +36,7 @@ export default function HomeScreen() {
         <LinearGradient colors={[colors.heroShade, colors.heroClear]} start={{ x: 0, y: 0 }} end={{ x: 0.86, y: 0.55 }} style={StyleSheet.absoluteFill} />
         <View style={styles.heroCopy}>
           <Copy variant="label" color={colors.accent}>BADMINTON FOOTWORK</Copy>
-          <Copy variant="hero" heading color={colors.canvas}>Train your{'\n'}first step.</Copy>
+          <Copy variant="hero" heading color={colors.onDark}>Train your{'\n'}first step.</Copy>
         </View>
         <Button label="Start practice" icon="arrow" onPress={() => router.push('/practice')} />
       </View>
@@ -72,10 +74,11 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemeStyles((colors) => StyleSheet.create({
   masthead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  brandMark: { backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', borderRadius: 11, width: 37, height: 37 },
+  brandIcon: { width: 40, height: 40, borderRadius: 11 },
+  wordmark: { fontWeight: '800', letterSpacing: -1 },
   hero: { minHeight: 323, position: 'relative', overflow: 'hidden', padding: 16, borderRadius: 24, backgroundColor: colors.live, justifyContent: 'space-between', gap: 65 },
   heroCopy: { gap: 8, marginTop: 7, marginLeft: 3 },
   section: { gap: 8 },
@@ -88,4 +91,4 @@ const styles = StyleSheet.create({
   training: { flexDirection: 'row', alignItems: 'center', gap: 11, borderRadius: 14, backgroundColor: colors.selected, padding: 12 },
   trainingCopy: { flex: 1 },
   trainingIcon: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper },
-});
+}));
